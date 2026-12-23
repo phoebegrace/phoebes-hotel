@@ -9,7 +9,7 @@ a{color:inherit}
 
 /* the stage: one full screen that holds the tower and every room */
 .stage{position:relative;height:100vh;height:100svh;min-height:560px;background:var(--night);color:#fff;overflow:hidden}
-#still,#gl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#still,#gl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}#gl[hidden]{display:none}
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#00000099,#0000000a 22%,#00000000 55%,#000000a6)}
 .bar{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1.2rem var(--pad)}
 /* the logo: a small tower and the name */
