@@ -307,7 +307,7 @@ async function blueprint(on) {
 $('#bp').onclick = () => { if (!state.busy && gl) blueprint(!state.blue); };
 
 /* ---------- the tour: every place in turn ---------- */
-const wait = ms => new Promise(r => setTimeout(r, calm ? 300 : ms));
+const wait = ms => new Promise(r => setTimeout(r, ms));
 let run = 0;                                   // each tour has a number, so stopping and starting quickly never leaves two running
 async function tour() {
   if (state.touring) { endTour(); return; }
