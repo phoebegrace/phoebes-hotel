@@ -11,3 +11,7 @@ The pool view is a supplied clip, kept in `media/`.
 - Motion below the tower uses GSAP and ScrollTrigger, kept in `docs/vendor/` so the page loads no script from another site. Without them, or with reduced motion, everything is simply shown.
 
 Room sizes, rates, hours and capacities are samples.
+
+## Live preview
+
+Once GitHub Pages is turned on for this repository (Settings, Pages, deploy from the `main` branch and the `/docs` folder), the site is served at https://phoebegrace.github.io/phoebes-hotel/
