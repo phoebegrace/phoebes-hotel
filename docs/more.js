@@ -14,9 +14,14 @@ function rooms() {
   $('#roomCards').innerHTML = stay.map((p, i) => `<button class="rc" data-go="${i}"><img src="img/${p.views[0][0]}.jpg" alt="${H.VIEWS[p.views[0][0]][0]}" loading="lazy"><div><h3>${p.label}</h3><p>${p.where}. ${p.facts[0][1]}, ${p.facts[1][1] === 'King' ? 'king bed' : 'two single beds'}, sleeps ${p.facts[2][1]}.</p><p class="from"><b>${money(p.rate)} a night</b><span>Step inside</span></p></div></button>`).join('');
   document.querySelectorAll('[data-php]').forEach(e => e.textContent = money(+e.dataset.php));
 }
+let asked = 0;                                   // each press of a room card has a number, so only the card pressed last counts
 $('#roomCards').onclick = e => { const c = e.target.closest('[data-go]'); if (!c) return;          // back up to the tower, then fly into that floor
-  const start = () => { H.setLevel([12, 8, 3][+c.dataset.go]); H.enter(); };
-  scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); if (H.state.inside) H.back().then(start); else setTimeout(start, calm ? 0 : 800); };
+  if (H.state.touring) H.tour();                                                                      // choosing a room yourself ends the tour
+  const me = ++asked, start = async () => { if (me !== asked) return;
+    if (H.state.busy) { setTimeout(start, 200); return; }                                            // a flight is under way: let it land first
+    if (H.state.inside) { await H.back(); if (me !== asked || H.state.busy || H.state.inside) return; }
+    H.setLevel([12, 8, 3][+c.dataset.go]); H.enter(); };
+  scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); setTimeout(start, calm || H.state.inside ? 0 : 800); };
 document.querySelector('.seg').onclick = e => { const b = e.target.closest('[data-cur]'); if (!b) return; cur = b.dataset.cur;
   document.querySelectorAll('[data-cur]').forEach(x => x.setAttribute('aria-pressed', x === b)); rooms(); offers(); spa(); bill(); };
 
@@ -75,7 +80,7 @@ $('#offerRow').onclick = e => { const a = e.target.closest('[data-offer]'); if (
 $('#faqList').innerHTML = [
   ['When can we check in and out?', 'Check in is from 2:00 pm and check out is at 12:00 noon. If your room is ready earlier it is yours, and we will hold your bags either way.'],
   ['How do we get here?', 'Most guests fly to Iloilo and drive the coast road. We can send a car to meet you at the airport. Add it when you reserve.'],
-  ['Are children welcome?', 'Yes. Children under six stay free in their parents’ room, and the Dining Room has a menu for them.'],
+  ['Are children welcome?', "Yes. Children under six stay free in their parents' room, and the Dining Room has a menu for them."],
   ['Can we bring a pet?', 'We are sorry, pets cannot stay at the hotel.'],
   ['Is breakfast included?', 'Breakfast for two is included with every room, served from 6:00 to 10:00 am.'],
   ['Can we hold a wedding here?', 'Yes. The Hall seats 120 at round tables, and one planner looks after you from the first call.'],
