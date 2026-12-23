@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Phoebe's Hotel</title>
+<meta name="claude:search" content="Concept website for Phoebe's Hotel, a seaside tower hotel shown at blue hour. Choose a floor and its windows light up, then the camera moves inside to photorealistic rendered rooms, the restaurant, the hall and the pool, with room facts and an inquiry form. Luxury hotel landing page with a cinematic floor picker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="stage" id="stage" aria-label="Explore the hotel">
+  <img id="still" alt="">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="shade"></div>
+
+  <header class="bar">
+    <a class="word" href="#stage">Phoebe's Hotel</a>
+    <nav><a href="#rooms">Rooms</a><a href="#dining">Dining</a><a href="#events">Events</a><a href="#ask" class="pill">Ask about a stay</a></nav>
+  </header>
+
+  <div class="hero" id="hero">
+    <h1>Evenings begin at the water's edge</h1>
+    <p>Twelve floors above the sea, on the coast of Antique.</p>
+  </div>
+
+  <aside class="picker" id="picker" aria-label="Choose your floor">
+    <h2>Choose your floor</h2>
+    <p class="num"><span id="num">10</span><small id="numTo">to 12</small></p>
+    <p class="what" id="what"></p>
+    <ul id="floors" role="listbox" aria-label="Floors"></ul>
+    <button class="go" id="enter">Step inside</button>
+  </aside>
+
+  <div class="room" id="room" hidden>
+    <button class="back" id="back">Back to the tower</button>
+    <article class="card">
+      <p class="where" id="rWhere"></p>
+      <h2 id="rName"></h2>
+      <p id="rText"></p>
+      <dl id="rFacts"></dl>
+      <div class="views" id="rViews" role="group" aria-label="Look around"></div>
+      <a class="go" id="rAsk" href="#ask">Ask about this</a>
+    </article>
+  </div>
+</section>
+
+<main>
+  <section id="rooms" class="rooms">
+    <h2>Three ways to stay</h2>
+    <p class="lede">Every room has a balcony, air conditioning, fast Wi-Fi, a rain shower and breakfast for two.</p>
+    <div class="cards" id="roomCards"></div>
+  </section>
+
+  <section id="dining" class="wide-shot">
+    <img src="img/dining.jpg" alt="The Dining Room at dusk, with round tables and arched alcoves" loading="lazy">
+    <div class="over">
+      <h2>Dinner by candlelight, breakfast by the sea</h2>
+      <p>The Dining Room serves Antique's catch and produce: grilled fish, native chicken binakol and muscovado desserts.</p>
+      <dl class="trio"><div><dd>6:00 am</dd><dt>Breakfast until 10:00</dt></div><div><dd>11:30 am</dd><dt>Lunch until 2:30</dt></div><div><dd>6:00 pm</dd><dt>Dinner until 10:00</dt></div></dl>
+    </div>
+  </section>
+
+  <section id="events" class="wide-shot right">
+    <img src="img/hall.jpg" alt="The Hall set with round tables under glowing pendant lamps" loading="lazy">
+    <div class="over">
+      <h2>A hall for the days that matter</h2>
+      <p>Weddings, debuts and company gatherings, with one planner from first call to last dance.</p>
+      <dl class="trio"><div><dd>120</dd><dt>Guests at round tables</dt></div><div><dd>200</dd><dt>Guests in rows of chairs</dt></div><div><dd>250</dd><dt>Guests standing</dt></div></dl>
+    </div>
+  </section>
+
+  <section id="ask" class="ask">
+    <img src="img/pool.jpg" alt="" loading="lazy">
+    <div class="ask-in">
+      <div>
+        <h2>Ask about a stay</h2>
+        <p class="note" id="msg" aria-live="polite"></p>
+        <button class="go" type="button" id="copy">Copy this message</button>
+      </div>
+      <form id="form">
+        <label class="wide">What is it for?<select id="f-what"></select></label>
+        <label>Arriving<input type="date" id="f-from"></label>
+        <label>Leaving<input type="date" id="f-to"></label>
+        <label>Guests<input type="number" id="f-guests" min="1" value="2" inputmode="numeric"></label>
+        <label>Your name<input id="f-name" autocomplete="name"></label>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p class="word">Phoebe's Hotel</p>
+  <p>Phoebe's Hotel is a design concept. Room sizes, rates, hours and capacities are samples. Every image on this page is a computer rendering made from code, not a photograph.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
