@@ -7,7 +7,7 @@
 <title>Phoebe's Hotel</title>
 <meta name="claude:search" content="Concept website for Phoebe's Hotel, a seaside tower hotel shown at blue hour. Choose a floor and its windows light up, then the camera moves inside to photorealistic rendered rooms, the restaurant, the hall and the pool, with room facts and an inquiry form. Luxury hotel landing page with a cinematic floor picker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -24,18 +24,24 @@
   <div class="hero" id="hero">
     <h1>Evenings begin at the water's edge</h1>
     <p>Twelve floors above the sea, on the coast of Antique.</p>
+    <button class="ghost" id="bp" aria-pressed="false">See the blueprint</button>
   </div>
+
+  <div class="tick" id="tick" aria-hidden="true"><i></i><b id="tickN"></b></div>
 
   <aside class="picker" id="picker" aria-label="Choose your floor">
     <h2>Choose your floor</h2>
-    <p class="num"><span id="num">10</span><small id="numTo">to 12</small></p>
-    <p class="what" id="what"></p>
-    <ul id="floors" role="listbox" aria-label="Floors"></ul>
-    <button class="go" id="enter">Step inside</button>
+    <p class="help">Point at a floor and its rooms light up. Click it, or slide to a level and press Enter, and you go in through the glass.</p>
+    <p class="num"><small>Level</small><span id="num">10</span></p>
+    <p class="what"><b id="whatName"></b><span id="what"></span></p>
+    <input type="range" id="level" min="0" max="13" step="1" value="11" aria-label="Level">
+    <div class="ends"><span>Pool</span><span>12</span></div>
+    <button class="go" id="enter">Enter</button>
   </aside>
 
   <div class="room" id="room" hidden>
     <button class="back" id="back">Back to the tower</button>
+    <div class="dots" id="dots"></div>
     <article class="card">
       <p class="where" id="rWhere"></p>
       <h2 id="rName"></h2>
@@ -73,7 +79,7 @@
   </section>
 
   <section id="ask" class="ask">
-    <img src="img/pool.jpg" alt="" loading="lazy">
+    <video id="askClip" muted loop playsinline preload="none" poster="img/pool.jpg" aria-hidden="true"></video>
     <div class="ask-in">
       <div>
         <h2>Ask about a stay</h2>

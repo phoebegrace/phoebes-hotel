@@ -1,10 +1,11 @@
 # Phoebe's Hotel
 
-A concept hotel website. Choose a floor of the tower, watch its windows light up, then step inside.
-Every picture is rendered from code in `render/` (Blender's Cycles engine, driven by Python). There are no photographs or downloaded 3D models.
+A concept hotel website. Point at a floor of the tower and it lights up, then fly in through the glass.
+The tower, rooms, plan and fly-in clips are rendered from code in `render/` (Blender's Cycles engine, driven by Python).
+The pool view is a supplied clip, kept in `media/`.
 
-- `site/` is the website. Open `site/index.html` through a local web server.
-- `render/queue.sh` renders every picture into `raw/`. It needs `pip install bpy`.
-- `python3 render/assets.py raw site/img` turns the renders into the site's pictures.
+- `site/` is the website. Serve it with any local web server, for example `python3 -m http.server -d site`.
+- `render/queue.sh` renders the rooms into `raw/`. `render/exterior.py raw2 hero+clips` renders the tower and fly-ins, and `render/plan.py` the cutaway plan. They need `pip install bpy`.
+- `python3 render/assets.py site raw raw2` turns the renders into the site's pictures, clips and data.
 
 Room sizes, rates, hours and capacities are samples.

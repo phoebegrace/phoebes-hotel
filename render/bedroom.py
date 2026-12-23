@@ -1,21 +1,18 @@
 import sys; sys.path.insert(0,__file__.rsplit('/',1)[0])
 from lib import *
 import time
-def build(kind='suite',evening=False):
+def build(kind='suite',evening=False,cut=False):
     s=reset(); suite=kind=='suite'
     wall=plaster('#e6dfd2'); ceil=plaster('#efece6'); oak=wood('#b89a78','#94744f',1,'y',.42,(2.1,.19)); wal=wood('#c2a27a','#a3835c',1.2,'z',.42); walx=wood('#b08f68','#8f7050',1.2,'x',.4)
     linen=fabric('#efece5',.95,900,.15,.2,.95); duv=fabric('#f3f1ec',.95,1100,.1,.12,.97); acc=fabric({'suite':'#e3dac8','sea':'#aebbc2','garden':'#cdb89a'}[kind],.8,700,.6,.2,.8); flax=fabric('#b9a98f',.95,500,.2,.5,.85); brass=metal(); bronze=metal('#3a3029',.35); bou=boucle('#e4ddd0'); stone=marble('#d9d4ca','#8a8070',2.4,.22,.35)
     W,D,H=6.6,5.6,3.05
-    box(W/2,D/2-1,-.1,W,D+4,.1,oak,0); box(W/2,D/2-1,H,W+.6,D+4,.2,ceil,0); box(W/2,D+.1,0,W,.2,H,wall,0); box(W+.1,D/2-1,0,.2,D+4,H,wall,0); box(W/2,-2.6,0,W,.2,H,wall,0)
+    box(W/2,D/2-1,-.1,W,D+4,.1,oak,0); cut or box(W/2,D/2-1,H,W+.6,D+4,.2,ceil,0); box(W/2,D+.1,0,W,.2,H,wall,0); box(W+.1,D/2-1,0,.2,D+4,H,wall,0); cut or box(W/2,-2.6,0,W,.2,H,wall,0)
     # window wall: header, frames, balcony
     box(-.1,D/2-1,2.72,.24,D+4,.34,wall,0); box(-.1,-1.6,0,.24,2.1,H,wall,0); box(-.1,D-.05,0,.24,.5,H,wall,0)
     for y in (-.5,1.3,3.1,5.27): box(-.08,y,0,.07,.055,2.72,bronze,.003)
     for z in (0,2.67): box(-.08,2.35,z,.09,5.8,.05,bronze,.003)
     for y in (.4,4.2): mesh('p',[(-.08,y-.88,.05),(-.08,y+.88,.05),(-.08,y+.88,2.67),(-.08,y-.88,2.67)],[(0,1,2,3)],pane())
-    trav=travertine('#c9bca6',(1.2,.6)); box(-1.3,2.3,-.16,2.4,8,.14,trav,.004); box(-2.42,2.3,-.02,.1,8,.12,trav,.004); box(-2.42,2.3,1.02,.05,8,.035,bronze,.004); [mesh('g',[(-2.42,yy-.98,.1),(-2.42,yy+.98,.1),(-2.42,yy+.98,1.02),(-2.42,yy-.98,1.02)],[(0,1,2,3)],pane()) for yy in (-.7,1.3,3.3,5.3)]; [box(-2.42,yy,.0,.03,.012,1.03,bronze,0) for yy in (-1.7,.3,2.3,4.3,6.3)]; box(-1.3,2.3,2.95,2.7,9,.2,ceil,.01)
-    sea=water(deep='#0b2e3c',bump=.5,scale=.35); mesh('sea',[(-6000,-6000,-9),(-14,-6000,-9),(-14,6000,-9),(-6000,6000,-9)],[(0,1,2,3)],sea)
-    lm=leafmat('#25401f','#4b6a2c'); bark=wood('#8a7862','#5f5141',2,'z',.9)
-    palm(-9,9,-8,8.8,lm,bark,3); palm(-12,14.5,-8,7.9,lm,bark,8); palm(-7.2,13,-8,7.4,lm,bark,12)
+    trav=travertine('#c9bca6',(1.2,.6)); box(-1.3,2.3,-.16,2.4,8,.14,trav,.004); box(-2.42,2.3,-.02,.1,8,.12,trav,.004); box(-2.42,2.3,1.02,.05,8,.035,bronze,.004); [mesh('g',[(-2.42,yy-.98,.1),(-2.42,yy+.98,.1),(-2.42,yy+.98,1.02),(-2.42,yy-.98,1.02)],[(0,1,2,3)],pane()) for yy in (-.7,1.3,3.3,5.3)]; [box(-2.42,yy,.0,.03,.012,1.03,bronze,0) for yy in (-1.7,.3,2.3,4.3,6.3)]; cut or box(-1.3,2.3,2.95,2.7,9,.2,ceil,.01)
     # curtains
     sh=sheer(); curtain(.17,-.55,.17,.55,.012,2.78,sh,9,.05,2); curtain(.17,3.75,.17,5.2,.012,2.78,sh,12,.05,5); dr=fabric('#a89a83',.95,600,.2,.4,.85); curtain(.3,4.95,.3,5.5,.012,2.78,dr,6,.065,9); curtain(.3,-1.0,.3,-.45,.012,2.78,dr,6,.065,11); box(.22,2.3,2.79,.12,6.6,.03,bronze,.002)
     # headboard wall
@@ -91,6 +88,10 @@ def build(kind='suite',evening=False):
         for a in (-.62,.62):
             for b in (-.15,.15): lathe(bx+a,2.72+b,0,rprof(.018,.3,.002),bronze,20)
     pot=Mat('pot','#8f8576',.8); pot.bump(pot.noise(pot.coord(),14,6),.4,.006); lathe(.78,5.0,0,[(.13,0),(.2,.02),(.235,.2),(.225,.4),(.2,.43),(.19,.43),(.2,.38),(0,.37)],pot.m); plant(.78,5.0,.36,leafmat(),30,1.35,.4,.2,seed=5,spread=.5)
+    if cut: return s
+    sea=water(deep='#0b2e3c',bump=.5,scale=.35); mesh('sea',[(-6000,-6000,-9),(-14,-6000,-9),(-14,6000,-9),(-6000,6000,-9)],[(0,1,2,3)],sea)
+    lm=leafmat('#25401f','#4b6a2c'); bark=wood('#8a7862','#5f5141',2,'z',.9)
+    palm(-9,9,-8,8.8,lm,bark,3); palm(-12,14.5,-8,7.9,lm,bark,8); palm(-7.2,13,-8,7.4,lm,bark,12)
     # ceiling cove light
     if evening: area((bx,D-.25,H-.03),6,150,'#ffbd82',(bx,D-.3,0),sy=.05); area((bx,2.4,H-.05),3,240,'#ffd2a0',(bx,2.4,0))
     area((-.02,2.35,1.36),5.6,1,look=(3,2.35,1.36),portal=True,sy=2.65)

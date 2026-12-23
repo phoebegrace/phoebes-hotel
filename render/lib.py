@@ -271,17 +271,22 @@ def override(kind,k=2.):
     m=Mat('ov'); e=m.node('Emission'); e.inputs[1].default_value=1
     if kind=='depth':
         c=m.node('CameraData'); d=m.node('Math',operation='DIVIDE'); d.inputs[0].default_value=k; d.use_clamp=True; m.link(c.outputs['View Z Depth'],d.inputs[1]); m.link(d.outputs[0],e.inputs[0])
+    elif kind=='normal':
+        g=m.node('NewGeometry'); v=m.node('VectorMath',operation='MULTIPLY_ADD'); v.inputs[1].default_value=(.5,.5,.5); v.inputs[2].default_value=(.5,.5,.5); m.link(g.outputs['Normal'],v.inputs[0]); m.link(v.outputs[0],e.inputs[0])
     else: o=m.node('ObjectInfo'); m.link(o.outputs['Color'],e.inputs[0])
     m.link(e.outputs[0],m.out.inputs[0]); return m.m
-def flat(path,mat,pct=50):
-    s=bpy.context.scene; v=s.view_settings; v.view_transform='Standard'; v.look='None'; v.exposure=0; v.use_white_balance=False; next(x for x in s.world.node_tree.nodes if x.type=='BACKGROUND').inputs[1].default_value=0
-    s.cycles.samples=4; s.cycles.use_denoising=False; s.cycles.use_adaptive_sampling=False; s.render.resolution_percentage=pct; bpy.context.view_layer.material_override=mat; s.render.filepath=path; bpy.ops.render.render(write_still=True)
-def shoot(path,w,h,samples,exposure,wb,k=2.,mask_hide=None):
-    """beauty image, then a depth map for the site's camera moves, then (for the exterior) a mask of which floor is where"""
-    render(path+'.png',w,h,samples,exposure,wb); flat(path+'_d.png',override('depth',k))
+def flat(path,mat,pct=50,sharp=False):
+    s=bpy.context.scene; v=s.view_settings; v.view_transform='Raw'; v.look='None'; v.exposure=0; v.use_white_balance=False; next(x for x in s.world.node_tree.nodes if x.type=='BACKGROUND').inputs[1].default_value=0
+    s.render.dither_intensity=0
+    s.cycles.samples=1 if sharp else 4; s.cycles.filter_width=.01 if sharp else 1.5; s.cycles.use_denoising=False; s.cycles.use_adaptive_sampling=False; s.render.resolution_percentage=pct; bpy.context.view_layer.material_override=mat; s.render.filepath=path; bpy.ops.render.render(write_still=True)
+def shoot(path,w,h,samples,exposure,wb,k=2.,mask_hide=None,beauty=True):
+    """beauty image, then a depth map for the site's camera moves; for the exterior also a mask of which floor is where and a normal map for the line drawing"""
+    if beauty: render(path+'.png',w,h,samples,exposure,wb)
+    flat(path+'_d.png',override('depth',k),100 if mask_hide is not None else 50)
     if mask_hide is not None:
+        flat(path+'_n.png',override('normal'),100)
         for o in mask_hide: o.hide_render=True
-        flat(path+'_m.png',override('mask'))
+        flat(path+'_m.png',override('mask'),50,True)
 def ring(a,b,n=120,e=2.7): return [(a*abs(math.cos(t))**(2/e)*(1 if math.cos(t)>=0 else -1),b*abs(math.sin(t))**(2/e)*(1 if math.sin(t)>=0 else -1)) for t in [i/n*math.tau for i in range(n)]]
 def prism(pts,z0,z1,mat,x=0,y=0,caps=True,bev=0):
     n=len(pts); v=[(px,py,z) for z in (z0,z1) for px,py in pts]; f=[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]

@@ -1,22 +1,23 @@
 import sys; sys.path.insert(0,__file__.rsplit('/',1)[0])
 from lib import *
-def build():
-    s=reset(); st=marble('#dedbd4','#857d70',.75,.2,.6); fl=marble('#c9c2b5','#8d8475',1.4,.28,.35); pl=plaster('#e2ddd2'); wal=wood('#8f6a4a','#68482f',1.2,'z',.42); walx=wood('#8f6a4a','#68482f',1.2,'x',.42); br=metal('#b8945c',.2); brz=metal('#3a3029',.35)
+def build(cut=False,fresh=True):
+    s=reset() if fresh else bpy.context.scene; st=marble('#dedbd4','#857d70',.75,.2,.6); fl=marble('#c9c2b5','#8d8475',1.4,.28,.35); pl=plaster('#e2ddd2'); wal=wood('#8f6a4a','#68482f',1.2,'z',.42); walx=wood('#8f6a4a','#68482f',1.2,'x',.42); br=metal('#b8945c',.2); brz=metal('#3a3029',.35)
     W,D,H=4.6,4.2,2.95
-    box(W/2,D/2-1,-.1,W,D+4,.1,fl,0); box(W/2,D/2-1,H,W,D+4,.1,pl,0); box(W+.1,D/2-1,0,.2,D+4,H,pl,0); box(W/2,-2.4,0,W,.2,H,pl,0)
+    box(W/2,D/2-1,-.1,W,D+4,.1,fl,0); cut or box(W/2,D/2-1,H,W,D+4,.1,pl,0); box(W+.1,D/2-1,0,.2,D+4,H,pl,0); cut or box(W/2,-2.4,0,W,.2,H,pl,0)
     for i in range(3): box(W/6+i*W/3,D+.05,0,W/3-.004,.1,H,st,.002)
     for i in range(3): 
         o=bpy.context.scene.collection.objects[-1-i]; o.rotation_euler=(0,0,0)
-    # window with timber louvres
-    box(-.1,-1.4,0,.2,1.8,H,pl,0); box(-.1,D/2,0,.2,D+1,.34,st,.004); box(-.1,D/2,2.62,.2,D+1,.33,pl,0)
-    for y in (-.5,1.05,2.6,4.12): box(-.06,y,.34,.08,.05,2.28,brz,.003)
-    for i in range(21):
-        o=box(-.32,2.7,.42+i*.106,.012,3.1,.088,walx,.003); o.rotation_euler[1]=.62
-    for y in (1.12,2.68,4.24): box(-.32,y,.34,.05,.05,2.3,wal,.004)
-    box(-.2,4.3,.3,.42,.22,2.65,pl,0)
     lm=leafmat('#27431f','#55752f')
-    for i in range(9): plant(-1.6-(i%3)*.7,-.9+i*.62,-.6,lm,24,2.2+.3*(i%2),.75,.24,seed=i+20,spread=.9)
-    mesh('gd',[(-60,-60,-.62),(-.6,-60,-.62),(-.6,60,-.62),(-60,60,-.62)],[(0,1,2,3)],Mat('g','#4c5a35',.95).m)
+    if not cut:
+        # window with timber louvres
+        box(-.1,-1.4,0,.2,1.8,H,pl,0); box(-.1,D/2,0,.2,D+1,.34,st,.004); box(-.1,D/2,2.62,.2,D+1,.33,pl,0)
+        for y in (-.5,1.05,2.6,4.12): box(-.06,y,.34,.08,.05,2.28,brz,.003)
+        for i in range(21):
+            o=box(-.32,2.7,.42+i*.106,.012,3.1,.088,walx,.003); o.rotation_euler[1]=.62
+        for y in (1.12,2.68,4.24): box(-.32,y,.34,.05,.05,2.3,wal,.004)
+        box(-.2,4.3,.3,.42,.22,2.65,pl,0)
+        for i in range(9): plant(-1.6-(i%3)*.7,-.9+i*.62,-.6,lm,24,2.2+.3*(i%2),.75,.24,seed=i+20,spread=.9)
+        mesh('gd',[(-60,-60,-.62),(-.6,-60,-.62),(-.6,60,-.62),(-60,60,-.62)],[(0,1,2,3)],Mat('g','#4c5a35',.95).m)
     # tub: lofted ellipse, outer then inner skin
     tm=Mat('tub','#f3f1ec',.22); tm.set('Coat Weight',.4); cx,cy=2.15,2.75; prof=[(.60,.27,0),(.635,.30,.015),(.68,.325,.12),(.76,.36,.32),(.825,.385,.52),(.86,.4,.585),(.865,.405,.605),(.85,.395,.612),(.825,.375,.605),(.79,.355,.55),(.72,.32,.34),(.62,.27,.16),(.45,.19,.11),(.01,.005,.1)]; seg=96; v=[];f=[]
     for a,b,z in prof:
@@ -43,6 +44,7 @@ def build():
     for y in (.95,2.15): lathe(vx+.12,y,1.35,rprof(.045,.42,.02),Mat('op','#fff1da',.4).m,32); bulb((vx-.02,y,1.56),9)
     pt=Mat('pot','#8f8576',.8); pt.bump(pt.noise(pt.coord(),14,6),.4,.006); lathe(.62,3.62,0,[(.13,0),(.19,.02),(.215,.2),(.2,.36),(.185,.36),(.19,.31),(0,.3)],pt.m); plant(.62,3.62,.3,lm,28,1.25,.4,.19,seed=9,spread=.5)
     box(2.3,1.2,.0,1.3,.72,.022,fabric('#b8ad99',.98,200,.3,1.,.9),.01)
+    if not fresh: return s
     area((-.02,1.8,1.48),4.6,1,look=(3,1.8,1.48),portal=True,sy=2.3); sky(s,-4.5,-112,1.6,0); area((2.3,2.2,H-.05),2.6,210,'#ffd2a0',(2.3,2.2,0)); area((2.3,D-.04,H-.03),4.4,90,'#ffbd82',(2.3,D-.1,0),sy=.05); return s
 if __name__=='__main__':
     out,w,h,sa,ex=sys.argv[1:6]; build(); camera((3.75,-1.35,1.32),(1.75,3.2,.92),26); shoot(out,int(w),int(h),int(sa),float(ex),4300,k=2.2)
