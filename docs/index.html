@@ -6,20 +6,22 @@
 <meta name="robots" content="noindex">
 <title>Phoebe's Hotel</title>
 <meta name="claude:search" content="Concept website for Phoebe's Hotel, a seaside tower hotel shown at blue hour. Choose a floor and its windows light up, then the camera moves inside to photorealistic rendered rooms, the restaurant, the hall and the pool, with room facts and an inquiry form. Luxury hotel landing page with a cinematic floor picker.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body class="loading">
-<div class="veil" aria-hidden="true"><p>Phoebe's Hotel</p><i></i></div>
-<nav class="sticky" id="sticky" aria-label="Sections"><a class="word" href="#stage">Phoebe's Hotel</a><div><a href="#rooms">Rooms</a><a href="#dining">Dining</a><a href="#spa">Spa</a><a href="#events">Events</a><a href="#around">Antique</a><a href="#gallery">Gallery</a><a class="pill" href="#reserve">Reserve</a></div></nav>
+<div class="veil" aria-hidden="true"><div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="33.6" y="4.5" width="2.7" height="34.8" rx=".6"/><rect x="4.6" y="37.4" width="28.0" height="1.9" rx=".5"/><rect x="5.3" y="33.2" width="27.3" height="1.9" rx=".5"/><rect x="7.0" y="29.0" width="25.6" height="1.9" rx=".5"/><rect x="9.3" y="24.8" width="23.3" height="1.9" rx=".5"/><rect x="12.3" y="20.6" width="20.3" height="1.9" rx=".5"/><rect x="15.9" y="16.4" width="16.7" height="1.9" rx=".5"/><rect x="20.0" y="12.2" width="12.6" height="1.9" rx=".5"/><rect x="24.6" y="8.0" width="8.0" height="1.9" rx=".5"/></g><path d="M5 43.2h38M12.5 46.2h23" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="wm"><b>Phoebe's</b><small>Hotel</small></span></div><i></i></div>
+<nav class="sticky" id="sticky" aria-label="Sections"><a class="logo" href="#stage" aria-label="Phoebe's Hotel, back to the top"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="33.6" y="4.5" width="2.7" height="34.8" rx=".6"/><rect x="4.6" y="37.4" width="28.0" height="1.9" rx=".5"/><rect x="5.3" y="33.2" width="27.3" height="1.9" rx=".5"/><rect x="7.0" y="29.0" width="25.6" height="1.9" rx=".5"/><rect x="9.3" y="24.8" width="23.3" height="1.9" rx=".5"/><rect x="12.3" y="20.6" width="20.3" height="1.9" rx=".5"/><rect x="15.9" y="16.4" width="16.7" height="1.9" rx=".5"/><rect x="20.0" y="12.2" width="12.6" height="1.9" rx=".5"/><rect x="24.6" y="8.0" width="8.0" height="1.9" rx=".5"/></g><path d="M5 43.2h38M12.5 46.2h23" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="wm"><b>Phoebe's</b><small>Hotel</small></span></a><div><a href="#rooms">Rooms</a><a href="#dining">Dining</a><a href="#spa">Spa</a><a href="#events">Events</a><a href="#around">Antique</a><a href="#gallery">Gallery</a><a class="pill" href="#reserve">Reserve</a></div></nav>
 <section class="stage" id="stage" aria-label="Explore the hotel">
   <img id="still" alt="">
   <canvas id="gl" aria-hidden="true"></canvas>
   <div class="shade"></div>
 
   <header class="bar">
-    <a class="word" href="#stage">Phoebe's Hotel</a>
+    <a class="logo" href="#stage" aria-label="Phoebe's Hotel, back to the top"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="33.6" y="4.5" width="2.7" height="34.8" rx=".6"/><rect x="4.6" y="37.4" width="28.0" height="1.9" rx=".5"/><rect x="5.3" y="33.2" width="27.3" height="1.9" rx=".5"/><rect x="7.0" y="29.0" width="25.6" height="1.9" rx=".5"/><rect x="9.3" y="24.8" width="23.3" height="1.9" rx=".5"/><rect x="12.3" y="20.6" width="20.3" height="1.9" rx=".5"/><rect x="15.9" y="16.4" width="16.7" height="1.9" rx=".5"/><rect x="20.0" y="12.2" width="12.6" height="1.9" rx=".5"/><rect x="24.6" y="8.0" width="8.0" height="1.9" rx=".5"/></g><path d="M5 43.2h38M12.5 46.2h23" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="wm"><b>Phoebe's</b><small>Hotel</small></span></a>
     <nav><a href="#rooms">Rooms</a><a href="#dining">Dining</a><a href="#spa">Spa</a><a href="#events">Events</a><a href="#reserve" class="pill">Reserve</a></nav>
   </header>
 
@@ -155,12 +157,14 @@
 <dialog id="light" aria-label="Picture viewer"><button id="lPrev" aria-label="Previous picture">‹</button><figure><img id="lImg" alt=""><figcaption id="lCap"></figcaption></figure><button id="lNext" aria-label="Next picture">›</button><button id="lClose">Close</button></dialog>
 
 <footer>
-  <p class="word big">Phoebe's Hotel</p>
+  <a class="logo" href="#stage" aria-label="Phoebe's Hotel, back to the top"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="33.6" y="4.5" width="2.7" height="34.8" rx=".6"/><rect x="4.6" y="37.4" width="28.0" height="1.9" rx=".5"/><rect x="5.3" y="33.2" width="27.3" height="1.9" rx=".5"/><rect x="7.0" y="29.0" width="25.6" height="1.9" rx=".5"/><rect x="9.3" y="24.8" width="23.3" height="1.9" rx=".5"/><rect x="12.3" y="20.6" width="20.3" height="1.9" rx=".5"/><rect x="15.9" y="16.4" width="16.7" height="1.9" rx=".5"/><rect x="20.0" y="12.2" width="12.6" height="1.9" rx=".5"/><rect x="24.6" y="8.0" width="8.0" height="1.9" rx=".5"/></g><path d="M5 43.2h38M12.5 46.2h23" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="wm"><b>Phoebe's</b><small>Hotel</small></span></a>
   <div class="cols"><div><h3>Find us</h3><p>Coast road, Antique<br>Panay Island, Philippines</p></div><div><h3>Front desk</h3><p>Open day and night<br>Check in 2:00 pm, check out 12:00 noon</p></div><div><h3>Reservations</h3><p><a href="#reserve">Write to us with your dates</a><br>We answer within the day</p></div></div>
   <p class="fine">Phoebe's Hotel is a design concept, not a real hotel. Room sizes, rates, menus, hours and capacities are samples. The tower, rooms and plan are computer renderings made from code. The pool film is a supplied clip.</p>
 </footer>
 
 <script src="data.js"></script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
 <script src="app.js"></script>
 <script src="more.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

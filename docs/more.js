@@ -101,13 +101,40 @@ f('from').addEventListener('change', () => { if (f('from').value) { const d = ne
 H.ask = place => { f('what').selectedIndex = Math.min(2, place); bill(); };
 $('#copy').onclick = async () => { const b = $('#copy'); try { await navigator.clipboard.writeText($('#msg').textContent); b.textContent = 'Copied'; } catch { b.textContent = 'Select the text above to copy it'; } setTimeout(() => b.textContent = 'Copy this request', 2200); };
 
-/* ---------- small things: the bar, reveals, clips that play only on screen ---------- */
+/* ---------- small things: the bar, and clips that play only on screen ---------- */
 const bar = $('#sticky'), stage = $('#stage');
 addEventListener('scroll', () => bar.classList.toggle('on', scrollY > stage.offsetHeight - 80), { passive: true });
-const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { threshold: .15 });
-document.querySelectorAll('.reveal').forEach(e => seen.observe(e));
 const poolClip = $('#poolClip');
 if (!calm) new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { if (!poolClip.src) poolClip.src = 'vid/poolnight.mp4'; poolClip.play().catch(() => {}); } else poolClip.pause(); })).observe(poolClip);
 
 rooms(); spa(); offers(); bill();
+
+/* ---------- motion: GSAP and ScrollTrigger. Without them, or with reduced motion, everything is simply there. ---------- */
+const G = window.gsap, ST = window.ScrollTrigger;
+if (G && ST && !calm) {
+  G.registerPlugin(ST);
+  // things rise into place as they enter the screen, a beat apart
+  const rise = (targets, vars) => ST.batch(targets, { start: 'top 97%', once: true,
+    onEnter: els => G.from(els, { opacity: 0, y: 40, duration: 1, ease: 'power3.out', stagger: .09, clearProps: 'opacity,transform', ...vars }) });
+  rise('main h2, main .lede, .seg, .menu .price, .over > p, .cols > div, footer .logo, footer .fine');
+  rise('.stats > div', { y: 26, stagger: .12 });
+  rise('.rc', { y: 70, duration: 1.2, stagger: .14 });
+  rise('.rail article', { x: 110, y: 0, duration: 1.2, stagger: .1 });
+  rise('.trio > div', { y: 24, stagger: .12, delay: .15 });
+  rise('.courses li, .list li, #faqList details', { y: 22, duration: .8, stagger: .07 });
+  rise('.split > img', { y: 0, scale: 1.07, duration: 1.5 });
+  rise('.grid button', { y: 46, scale: .96, stagger: .07 });
+  rise('.offer-row article', { y: 46, stagger: .14 });
+  rise('#form, .note, #copy', { y: 30 });
+  // the opening sentence lights up word by word as it crosses the screen
+  const lead = $('.lead'); lead.innerHTML = lead.textContent.trim().split(/\s+/).map(w => `<span>${w}</span>`).join(' ');
+  G.fromTo(lead.children, { opacity: .16 }, { opacity: 1, ease: 'none', stagger: .1, scrollTrigger: { trigger: lead, start: 'top 85%', end: 'top 35%', scrub: .5 } });
+  // the four numbers count up
+  document.querySelectorAll('.stats dd').forEach(dd => { const end = +dd.textContent, o = { v: 0 };
+    ST.create({ trigger: dd, start: 'top 97%', once: true, onEnter: () => G.to(o, { v: end, duration: 1.8, ease: 'power2.out', onUpdate: () => dd.textContent = Math.round(o.v) }) }); });
+  // the big pictures drift a little slower than the page
+  document.querySelectorAll('.wide-shot').forEach(sec => { const pic = sec.querySelector(':scope > img, :scope > video'); if (!pic) return;
+    G.set(pic, { scale: 1.16 }); G.fromTo(pic, { yPercent: -7 }, { yPercent: 7, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true } }); });
+  addEventListener('load', () => ST.refresh()); document.fonts?.ready.then(() => ST.refresh());
+}
 }

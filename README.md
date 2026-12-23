@@ -8,4 +8,6 @@ The pool view is a supplied clip, kept in `media/`.
 - `render/queue.sh` renders the rooms into `raw/`. `render/exterior.py raw2 hero+clips` renders the tower and fly-ins, and `render/plan.py` the cutaway plan. They need `pip install bpy`.
 - `python3 render/assets.py docs raw raw2` turns the renders into the site's pictures, clips and data.
 
+- Motion below the tower uses GSAP and ScrollTrigger, kept in `docs/vendor/` so the page loads no script from another site. Without them, or with reduced motion, everything is simply shown.
+
 Room sizes, rates, hours and capacities are samples.
