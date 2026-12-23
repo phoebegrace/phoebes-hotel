@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Phoebe's Hotel</title>
+<meta name="claude:search" content="Concept website for Phoebe's Hotel, a seaside tower hotel shown at blue hour. Choose a floor and its windows light up, then the camera moves inside to photorealistic rendered rooms, the restaurant, the hall and the pool, with room facts and an inquiry form. Luxury hotel landing page with a cinematic floor picker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="loading">
+<div class="veil" aria-hidden="true"><p>Phoebe's Hotel</p><i></i></div>
+<nav class="sticky" id="sticky" aria-label="Sections"><a class="word" href="#stage">Phoebe's Hotel</a><div><a href="#rooms">Rooms</a><a href="#dining">Dining</a><a href="#spa">Spa</a><a href="#events">Events</a><a href="#around">Antique</a><a href="#gallery">Gallery</a><a class="pill" href="#reserve">Reserve</a></div></nav>
+<section class="stage" id="stage" aria-label="Explore the hotel">
+  <img id="still" alt="">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="shade"></div>
+
+  <header class="bar">
+    <a class="word" href="#stage">Phoebe's Hotel</a>
+    <nav><a href="#rooms">Rooms</a><a href="#dining">Dining</a><a href="#spa">Spa</a><a href="#events">Events</a><a href="#reserve" class="pill">Reserve</a></nav>
+  </header>
+
+  <div class="hero" id="hero">
+    <h1>Evenings begin at the water's edge</h1>
+    <p>Twelve floors above the sea, on the coast of Antique.</p>
+    <div class="hero-btns"><button class="ghost" id="tour">Take the tour</button><button class="ghost" id="bp" aria-pressed="false">See the blueprint</button></div>
+  </div>
+
+  <div class="tick" id="tick" aria-hidden="true"><i></i><b id="tickN"></b></div>
+
+  <aside class="picker" id="picker" aria-label="Choose your floor">
+    <h2>Choose your floor</h2>
+    <p class="help">Point at a floor and its rooms light up. Click it, or slide to a level and press Enter, and you go in through the glass.</p>
+    <p class="num"><small>Level</small><span id="num">10</span></p>
+    <p class="what"><b id="whatName"></b><span id="what"></span></p>
+    <input type="range" id="level" min="0" max="13" step="1" value="11" aria-label="Level">
+    <div class="ends"><span>Pool</span><span>12</span></div>
+    <button class="go" id="enter">Enter</button>
+  </aside>
+
+  <div class="room" id="room" hidden>
+    <button class="back" id="back">Back to the tower</button>
+    <div class="dots" id="dots"></div>
+    <article class="card">
+      <p class="where" id="rWhere"></p>
+      <h2 id="rName"></h2>
+      <p id="rText"></p>
+      <dl id="rFacts"></dl>
+      <div class="views" id="rViews" role="group" aria-label="Look around"></div>
+      <div class="views time" id="rTime" role="group" aria-label="Time of day"></div>
+      <a class="go" id="rAsk" href="#reserve">Reserve this</a>
+    </article>
+  </div>
+</section>
+
+<main>
+  <section class="intro wrap">
+    <p class="lead reveal">A white tower on a quiet coast, where every room faces the sea and every evening ends at the water.</p>
+    <dl class="stats reveal"><div><dd>12</dd><dt>floors above the sea</dt></div><div><dd>84</dd><dt>rooms and suites</dt></div><div><dd>3</dd><dt>places to eat and drink</dt></div><div><dd>1</dd><dt>pool in the sky</dt></div></dl>
+  </section>
+
+  <section id="rooms" class="wrap">
+    <div class="head reveal"><h2>Three ways to stay</h2>
+      <div class="seg" role="group" aria-label="Currency"><button data-cur="PHP" aria-pressed="true">₱ Peso</button><button data-cur="USD" aria-pressed="false">$ Dollar</button></div></div>
+    <p class="lede reveal">Every room has a balcony, a rain shower, fast Wi-Fi and breakfast for two. Dollar rates are approximate.</p>
+    <div class="cards" id="roomCards"></div>
+  </section>
+
+  <section class="day">
+    <div class="wrap"><h2 class="reveal">One day, start to finish</h2></div>
+    <div class="rail" id="dayRail" tabindex="0" aria-label="A day at the hotel, hour by hour"></div>
+  </section>
+
+  <section id="dining" class="wide-shot">
+    <img src="img/dining.jpg" alt="The Dining Room at dusk, with round tables and arched alcoves" loading="lazy">
+    <div class="over reveal">
+      <h2>Dinner by candlelight, breakfast by the sea</h2>
+      <p>The Dining Room cooks Antique's catch and harvest over wood and charcoal. Come as you are after six.</p>
+      <dl class="trio"><div><dd>6:00 am</dd><dt>Breakfast until 10:00</dt></div><div><dd>11:30 am</dd><dt>Lunch until 2:30</dt></div><div><dd>6:00 pm</dd><dt>Dinner until 10:00</dt></div></dl>
+    </div>
+  </section>
+  <section class="menu wrap">
+    <div class="reveal"><h2>Tonight's tasting menu</h2><p class="lede">Five courses that follow the coast from north to south. A sample menu, since ours changes with the boats.</p><p class="price"><span data-php="3800"></span> a guest</p></div>
+    <ol class="courses reveal" id="courses"></ol>
+  </section>
+
+  <section id="spa" class="split">
+    <img class="reveal" src="img/bath.jpg" alt="A freestanding tub in a marble bathroom with timber louvres" loading="lazy">
+    <div class="reveal"><h2>The spa, two floors of quiet</h2><p class="lede">Hilot massage, warm stone and salt from Antique's own pans. Open every day from nine in the morning until nine at night.</p><ul class="list" id="spaList"></ul></div>
+  </section>
+
+  <section class="wide-shot tall">
+    <video id="poolClip" muted loop playsinline preload="none" poster="img/pool.jpg" aria-label="The pool at night, with fire pits along its edge"></video>
+    <div class="over reveal">
+      <h2>The pool keeps its own hours</h2>
+      <p>Swim before breakfast or after the last dessert. The fire pits are lit at sunset and the bar pours until nine.</p>
+      <dl class="trio"><div><dd>6:00 am</dd><dt>Open until 10:00 pm</dt></div><div><dd>28°C</dd><dt>All year round</dt></div><div><dd>Level 12</dd><dt>A second pool, in the sky</dt></div></dl>
+    </div>
+  </section>
+
+  <section id="events" class="wide-shot right">
+    <img src="img/hall.jpg" alt="The Hall set with round tables under glowing pendant lamps" loading="lazy">
+    <div class="over reveal">
+      <h2>A hall for the days that matter</h2>
+      <p>Weddings, debuts and company gatherings, with one planner from first call to last dance.</p>
+      <dl class="trio"><div><dd>120</dd><dt>Guests at round tables</dt></div><div><dd>200</dd><dt>Guests in rows of chairs</dt></div><div><dd>250</dd><dt>Guests standing</dt></div></dl>
+    </div>
+  </section>
+
+  <section id="around" class="wrap around">
+    <div class="reveal"><h2>Antique, just beyond the gate</h2><p class="lede">The concierge can arrange a car, a boat and a guide for any of these.</p></div>
+    <ul class="list big reveal" id="aroundList"></ul>
+  </section>
+
+  <section id="gallery" class="wrap">
+    <h2 class="reveal">The hotel in pictures</h2>
+    <div class="grid" id="galleryGrid"></div>
+  </section>
+
+  <section class="wrap offers">
+    <h2 class="reveal">Stay a little longer</h2>
+    <div class="offer-row" id="offerRow"></div>
+  </section>
+
+  <section class="wrap faq">
+    <h2 class="reveal">Good to know</h2>
+    <div id="faqList" class="reveal"></div>
+  </section>
+
+  <section id="reserve" class="ask">
+    <video id="askClip" muted loop playsinline preload="none" poster="img/pool.jpg" aria-hidden="true"></video>
+    <div class="ask-in">
+      <div>
+        <h2>Reserve your stay</h2>
+        <dl class="bill" id="bill" aria-live="polite"></dl>
+        <p class="note" id="msg"></p>
+        <button class="go" type="button" id="copy">Copy this request</button>
+      </div>
+      <form id="form">
+        <label class="wide">Room<select id="f-what"></select></label>
+        <label>Arriving<input type="date" id="f-from"></label>
+        <label>Leaving<input type="date" id="f-to"></label>
+        <label>Guests<input type="number" id="f-guests" min="1" max="6" value="2" inputmode="numeric"></label>
+        <label>Your name<input id="f-name" autocomplete="name"></label>
+        <label class="wide check"><input type="checkbox" id="f-transfer"> Add an airport transfer from Iloilo</label>
+        <label class="wide check"><input type="checkbox" id="f-dinner"> Add the tasting menu on the first night</label>
+      </form>
+    </div>
+  </section>
+</main>
+
+<dialog id="light" aria-label="Picture viewer"><button id="lPrev" aria-label="Previous picture">‹</button><figure><img id="lImg" alt=""><figcaption id="lCap"></figcaption></figure><button id="lNext" aria-label="Next picture">›</button><button id="lClose">Close</button></dialog>
+
+<footer>
+  <p class="word big">Phoebe's Hotel</p>
+  <div class="cols"><div><h3>Find us</h3><p>Coast road, Antique<br>Panay Island, Philippines</p></div><div><h3>Front desk</h3><p>Open day and night<br>Check in 2:00 pm, check out 12:00 noon</p></div><div><h3>Reservations</h3><p><a href="#reserve">Write to us with your dates</a><br>We answer within the day</p></div></div>
+  <p class="fine">Phoebe's Hotel is a design concept, not a real hotel. Room sizes, rates, menus, hours and capacities are samples. The tower, rooms and plan are computer renderings made from code. The pool film is a supplied clip.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="more.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

@@ -1,11 +1,11 @@
-"""Turns the raw renders into the site's pictures, clips and data.  python3 render/assets.py site raw raw2"""
+"""Turns the raw renders into the site's pictures, clips and data.  python3 render/assets.py docs raw raw2"""
 import sys, os, json, subprocess
 from PIL import Image, ImageFilter
 import numpy as np
 site, raws = sys.argv[1], sys.argv[2:]
 find = lambda f: next((os.path.join(r, f) for r in reversed(raws) if os.path.exists(os.path.join(r, f))), None)
 os.makedirs(site + '/img', exist_ok=True); os.makedirs(site + '/vid', exist_ok=True)
-for n in ['ext','suite','bath','detail','sea','garden','dining','table','hall','plan']:
+for n in ['ext','suite','bath','detail','sea','garden','dining','table','hall','plan','suite_day','sea_day','garden_day']:
     p = find(n + '.png')
     if not p: print('missing', n); continue
     Image.open(p).convert('RGB').save(f'{site}/img/{n}.jpg', quality=86, optimize=True, progressive=True)

@@ -18,21 +18,24 @@ const VIEWS = {
   hall:   ['Event hall set with round tables under pendant lamps', .5],
   pool:   ['The pool at night, with fire pits and the lit lobby behind', .5],
   plan:   ['Cutaway plan of the suite seen from above: bedroom, balcony and bathroom', .5],
+  suite_day:  ['Suite bedroom in morning light, with the sea beyond the balcony', .62],
+  sea_day:    ['Sea view room in morning light', .62],
+  garden_day: ['Twin room in morning light', .6],
 };
 
 // the five places in the hotel, and the fly-in clip that leads to each
 const PLACES = [
   { clip: 'suite', label: 'Horizon suites', where: 'Floors 10 to 12',
     text: 'The top three floors. A wall of glass, a deep bath and the whole sunset to yourself.',
-    facts: [['Size', '64 m²'], ['Bed', 'King'], ['Sleeps', '2 adults, 1 child'], ['From', '₱14,500 a night']],
+    rate: 14500, facts: [['Size', '64 m²'], ['Bed', 'King'], ['Sleeps', '2 adults, 1 child']],
     views: [['suite', 'Bedroom'], ['bath', 'Bath'], ['detail', 'Bedside'], ['plan', 'Floor plan']] },
   { clip: 'sea', label: 'Sea view rooms', where: 'Floors 5 to 9',
     text: 'Wake up facing the water. A king bed, a balcony and nothing between you and the horizon.',
-    facts: [['Size', '38 m²'], ['Bed', 'King'], ['Sleeps', '2 adults'], ['From', '₱8,900 a night']],
+    rate: 8900, facts: [['Size', '38 m²'], ['Bed', 'King'], ['Sleeps', '2 adults']],
     views: [['sea', 'Bedroom'], ['bath', 'Bath']] },
   { clip: 'twin', label: 'Twin rooms', where: 'Floors 1 to 4',
     text: 'Two beds for friends, family or colleagues, level with the palms.',
-    facts: [['Size', '34 m²'], ['Bed', 'Two singles'], ['Sleeps', '2 adults'], ['From', '₱6,800 a night']],
+    rate: 6800, facts: [['Size', '34 m²'], ['Bed', 'Two singles'], ['Sleeps', '2 adults']],
     views: [['garden', 'Bedroom']] },
   { clip: 'ground', label: 'Dining room and hall', where: 'Ground floor',
     text: 'The Dining Room for breakfast and dinner, and the Hall for weddings and gatherings.',
@@ -47,7 +50,9 @@ const PLACES = [
 const LEVELS = [{ n: 'P', id: 14, place: 4 }, { n: 'G', id: 13, place: 3 },
   ...Array.from({ length: 12 }, (_, i) => ({ n: String(i + 1), id: i + 1, place: i < 4 ? 2 : i < 9 ? 1 : 0 }))];
 
-const state = { level: 11, place: 0, view: 'ext', inside: false, busy: false, blue: false };
+const state = { level: 11, place: 0, view: 'ext', inside: false, busy: false, blue: false, touring: false };
+const base = k => k.replace('_day', '');
+const HOTEL = window.HOTEL = { PLACES, VIEWS, state, calm, money: n => '₱' + n.toLocaleString('en-PH'), ask() {} };
 const ease = k => k * k * k * (k * (k * 6 - 15) + 10);          // very soft start and stop
 const ramp = (a, b, k) => Math.min(1, Math.max(0, (k - a) / (b - a)));
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -188,8 +193,10 @@ stage.addEventListener('click', e => { const i = levelAt(e); if (i >= 0) { setLe
 /* ---------- going in, looking around, coming back ---------- */
 function card(p, key) {
   $('#rWhere').textContent = p.where; $('#rName').textContent = p.label; $('#rText').textContent = key === 'plan' ? 'The suite with its roof off. Choose a dot to walk into that room.' : p.text;
-  $('#rFacts').innerHTML = p.facts.map(f => `<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('');
-  $('#rViews').innerHTML = p.views.length > 1 ? p.views.map(v => `<button data-v="${v[0]}" aria-pressed="${v[0] === key}">${v[1]}</button>`).join('') : '';
+  $('#rFacts').innerHTML = p.facts.concat(p.rate ? [['From', HOTEL.money(p.rate) + ' a night']] : []).map(f => `<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('');
+  $('#rViews').innerHTML = p.views.length > 1 ? p.views.map(v => `<button data-v="${v[0]}" aria-pressed="${v[0] === base(key)}">${v[1]}</button>`).join('') : '';
+  const b = base(key), day = key !== b;                 // bedrooms can be seen by morning or evening light
+  $('#rTime').innerHTML = VIEWS[b + '_day'] ? `<button data-v="${b}" aria-pressed="${!day}">Evening</button><button data-v="${b}_day" aria-pressed="${day}">Morning</button>` : '';
   still.alt = VIEWS[key][0]; placeDots(key);
 }
 function placeDots(key) { const box = $('#dots'); box.hidden = key !== 'plan'; if (key !== 'plan') return;
@@ -256,17 +263,17 @@ async function lookAt(key, from) {             // room to room; from is the poin
   $('#dots').hidden = true;
   if (!gl) still.src = 'img/' + key + '.jpg';
   else {
-    const a = layers[state.view], b = await prepare(key), reach = from ? 1.5 : .32;
+    const same = base(key) === base(state.view), a = layers[state.view], b = await prepare(key), reach = from ? 1.5 : same ? 0 : .32;
     Object.assign(R, { A: a, B: b, mix: 0, focus: from || [.5, .52] });
-    await tween(from ? 1900 : 1600, k => { const e = ease(k); R.pushA = e * reach; R.mix = ramp(.22, .82, k); R.pushB = (1 - e) * .32; });
+    await tween(from ? 1900 : 1600, k => { const e = ease(k); R.pushA = e * reach; R.mix = ramp(.22, .82, k); R.pushB = same ? 0 : (1 - e) * .32; });
     Object.assign(R, { A: b, B: b, mix: 0, pushA: 0, pushB: 0, focus: [.5, .5] });
   }
   state.view = key; card(PLACES[state.place], key); state.busy = false;
 }
 $('#enter').onclick = enter; $('#back').onclick = back;
-$('#rViews').onclick = e => { const k = e.target.dataset?.v; if (k) lookAt(k); };
+$('#rViews').onclick = $('#rTime').onclick = e => { const k = e.target.dataset?.v; if (k) lookAt(k); };
 $('#dots').onclick = e => { const b = e.target.closest('[data-v]'); if (b) lookAt(b.dataset.v, PLAN[b.dataset.v]); };
-addEventListener('keydown', e => { if (e.key === 'Escape' && state.inside) back(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { state.touring = false; if (state.inside) back(); } });   // Escape inside the picture viewer only closes the viewer
 addEventListener('resize', () => { dirty = true; setLevel(state.level); if (state.inside) placeDots(state.view); });
 
 /* ---------- the blueprint ---------- */
@@ -276,26 +283,22 @@ async function blueprint(on) {
 }
 $('#bp').onclick = () => { if (!state.busy && gl) blueprint(!state.blue); };
 
-/* ---------- room cards and the inquiry ---------- */
-$('#roomCards').innerHTML = PLACES.slice(0, 3).map((p, i) => `<button class="rc" data-go="${i}"><img src="img/${p.views[0][0]}.jpg" alt="${VIEWS[p.views[0][0]][0]}" loading="lazy"><div><h3>${p.label}</h3><p>${p.where}. ${p.facts[0][1]}, ${p.facts[1][1].toLowerCase()} bed, sleeps ${p.facts[2][1]}.</p><p class="from"><b>${p.facts[3][1].replace(' a night', '')}</b><span>Step inside</span></p></div></button>`).join('');
-$('#roomCards').onclick = e => { const c = e.target.closest('[data-go]'); if (!c) return;      // go back up to the tower and fly into that floor
-  const start = () => { setLevel([12, 8, 3][+c.dataset.go]); enter(); };
-  scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); if (state.inside) back().then(start); else setTimeout(start, calm ? 0 : 700); };
-const f = id => $('#f-' + id), WHAT = ['Horizon suite', 'Sea view room', 'Twin room', 'Dinner in the Dining Room', 'An event in the Hall'];
-f('what').innerHTML = WHAT.map(w => `<option>${w}</option>`).join('');
-const nice = s => new Date(s + 'T12:00').toLocaleDateString('en-PH', { day: 'numeric', month: 'long', year: 'numeric' });
-function message() {
-  const w = f('what').value, n = f('name').value.trim(), g = f('guests').value || '2', a = f('from').value, b = f('to').value;
-  const who = n ? ` This is ${n}.` : '', people = `${g} ${g === '1' ? 'guest' : 'guests'}`;
-  if (!a) return 'Choose your dates and we will write the message for you.';
-  if (f('what').selectedIndex > 2) return `Hello Phoebe's Hotel.${who} I would like to ask about ${w.toLowerCase()} on ${nice(a)} for ${people}.`;
-  if (!b || b <= a) return 'Choose a leaving date after the day you arrive.';
-  return `Hello Phoebe's Hotel.${who} Do you have a ${w.toLowerCase()} from ${nice(a)} to ${nice(b)} for ${people}?`;
+/* ---------- the tour: every place in turn ---------- */
+const wait = ms => new Promise(r => setTimeout(r, calm ? 300 : ms));
+async function tour() {
+  if (state.touring) { state.touring = false; return; }
+  state.touring = true; $('#tour').textContent = 'Stop the tour'; if (state.inside) await back();
+  for (const lv of [12, 8, 3, 1, 0]) {
+    if (!state.touring) break; setLevel(lv); await wait(1100); if (!state.touring) break;
+    await enter(); await wait(2600);
+    for (const v of PLACES[state.place].views.slice(1, 3)) { if (!state.touring) break; await lookAt(v[0]); await wait(2400); }
+    await back(); await wait(500);
+  }
+  state.touring = false; $('#tour').textContent = 'Take the tour';
 }
-const update = () => $('#msg').textContent = message();
-$('#form').addEventListener('input', update); $('#form').addEventListener('change', update); update();
-$('#rAsk').onclick = () => { f('what').selectedIndex = [0, 1, 2, 3, 3][state.place] + (state.view === 'hall' ? 1 : 0); update(); };
-$('#copy').onclick = async () => { const b = $('#copy'); try { await navigator.clipboard.writeText(message()); b.textContent = 'Copied'; } catch { b.textContent = 'Select the text above to copy it'; } setTimeout(() => b.textContent = 'Copy this message', 2200); };
+$('#tour').onclick = tour;
+$('#rAsk').onclick = () => { state.touring = false; HOTEL.ask(state.place, state.view); };
+Object.assign(HOTEL, { setLevel, enter, back, lookAt, tour });
 
 const askClip = $('#askClip');
 if (askClip && !calm) new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { if (!askClip.src) askClip.src = 'vid/poolnight.mp4'; askClip.play().catch(() => {}); } else askClip.pause(); })).observe(askClip);
@@ -305,11 +308,12 @@ still.src = 'img/ext.jpg'; still.alt = VIEWS.ext[0];
 try {
   initGL();
   Promise.all([prepare('ext'), load('ext_m.png', true), load('ext_l.jpg')]).then(async ([ext, m, l]) => {
-    maskTex = m; lineTex = l; Object.assign(R, { A: ext, B: ext }); dirty = true; requestAnimationFrame(draw); setLevel(state.level);
+    maskTex = m; lineTex = l; Object.assign(R, { A: ext, B: ext }); dirty = true; requestAnimationFrame(draw); setLevel(state.level); document.body.classList.remove('loading');
     window.__hotel = { state, R, layers, clips, enter, back, lookAt, setLevel, blueprint };
     if (!calm) { await new Promise(r => setTimeout(r, 900)); if (!state.busy && !state.inside && !state.blue) tween(2600, k => { R.wipe = lerp(-.1, 1.1, ease(k)); }); }   // the drawing becomes the building
   });
   picture('ext_m.png').then(im => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); maskData = x.getImageData(0, 0, c.width, c.height); });
 } catch (err) { console.warn('Showing still pictures because 3D drawing is not available.', err); gl = null; canvas.hidden = true; $('#bp').hidden = true; }
+setTimeout(() => document.body.classList.remove('loading'), gl ? 7000 : 0);
 setLevel(state.level);
 }

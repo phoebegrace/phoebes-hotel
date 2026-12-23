@@ -1,0 +1,113 @@
+// Everything below the stage: rooms, the day, the menu, the spa, the gallery, offers, questions and the reservation.
+{
+const $ = s => document.querySelector(s), H = window.HOTEL, calm = H.calm;
+let cur = 'PHP';
+const USD = 58;                                  // sample rate: pesos to one US dollar
+const money = n => cur === 'PHP' ? '₱' + Math.round(n).toLocaleString('en-PH') : '$' + Math.round(n / USD).toLocaleString('en-US');
+H.money = n => money(n);
+
+/* ---------- rooms ---------- */
+const stay = H.PLACES.slice(0, 3);
+function rooms() {
+  $('#roomCards').innerHTML = stay.map((p, i) => `<button class="rc" data-go="${i}"><img src="img/${p.views[0][0]}.jpg" alt="${H.VIEWS[p.views[0][0]][0]}" loading="lazy"><div><h3>${p.label}</h3><p>${p.where}. ${p.facts[0][1]}, ${p.facts[1][1].toLowerCase()} bed, sleeps ${p.facts[2][1]}.</p><p class="from"><b>${money(p.rate)} a night</b><span>Step inside</span></p></div></button>`).join('');
+  document.querySelectorAll('[data-php]').forEach(e => e.textContent = money(+e.dataset.php));
+}
+$('#roomCards').onclick = e => { const c = e.target.closest('[data-go]'); if (!c) return;          // back up to the tower, then fly into that floor
+  const start = () => { H.setLevel([12, 8, 3][+c.dataset.go]); H.enter(); };
+  scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); if (H.state.inside) H.back().then(start); else setTimeout(start, calm ? 0 : 800); };
+document.querySelector('.seg').onclick = e => { const b = e.target.closest('[data-cur]'); if (!b) return; cur = b.dataset.cur;
+  document.querySelectorAll('[data-cur]').forEach(x => x.setAttribute('aria-pressed', x === b)); rooms(); offers(); spa(); bill(); };
+
+/* ---------- one day ---------- */
+$('#dayRail').innerHTML = [
+  ['6:30 am', 'suite_day', 'Wake to the sea', 'Open the curtains. The water is already silver.'],
+  ['8:00 am', 'sea_day', 'Breakfast with the doors open', 'In the Dining Room, or on your balcony in a robe.'],
+  ['11:00 am', 'bath', 'An hour in the spa', 'Hilot massage with warm coconut oil, then a long soak.'],
+  ['5:45 pm', 'ext', 'The tower lights up', 'Come up to the sky pool on level twelve to watch it happen.'],
+  ['7:30 pm', 'table', 'Dinner by candlelight', 'Five courses that follow the coast, and a table that is yours all evening.'],
+  ['9:30 pm', 'pool', 'One last swim', 'The fire pits are lit and the water is still warm.'],
+].map(d => `<article><img src="img/${d[1]}.jpg" alt="" loading="lazy"><time>${d[0]}</time><div><h3>${d[2]}</h3><p>${d[3]}</p></div></article>`).join('');
+
+/* ---------- menu, spa, around ---------- */
+$('#courses').innerHTML = [
+  ['Kinilaw of the morning catch', 'Tuba vinegar, green mango, coconut cream'],
+  ['Native chicken binakol', 'Young coconut, lemongrass, served in bamboo'],
+  ['Charcoal prawns', 'Burnt calamansi butter, sea grapes'],
+  ['Slow beef in muscovado', 'Laua-an muscovado, pickled papaya, heirloom rice'],
+  ['Butong-butong and coffee', 'Pulled muscovado candy, carabao milk ice cream'],
+].map(c => `<li><div><b>${c[0]}</b><span>${c[1]}</span></div></li>`).join('');
+const spa = () => $('#spaList').innerHTML = [
+  ['Hilot massage', 'Warm coconut oil and banana leaf', 60, 2400], ['Sea salt scrub', 'Salt, calamansi and coconut milk', 45, 1900],
+  ['Warm stone ritual', 'River stones along the back and legs', 75, 3200], ['Bath for two', 'A private soak with flowers and tea', 40, 2800],
+].map(t => `<li><b>${t[0]}<small>${t[1]}</small></b><span>${t[2]} minutes, ${money(t[3])}</span></li>`).join('');
+$('#aroundList').innerHTML = [
+  ['Kawa hot baths, Tibiao', 'Soak in a giant iron pot over a wood fire, beside the river.', 'Half a day'],
+  ['Mararison Island, Culasi', 'A sandbar, green hills and clear water a short boat ride out.', 'A full day'],
+  ['Patadyong weavers, Bugasong', 'Watch the checked cloth of Antique made on wooden looms.', 'A morning'],
+  ['Malumpati Cold Spring, Pandan', 'A blue river in the forest, cold even at noon.', 'A full day'],
+  ['Muscovado mills, Laua-an', 'See sugarcane boiled down, and taste it warm.', 'An afternoon'],
+].map(a => `<li><b>${a[0]}<small>${a[1]}</small></b><span>${a[2]}</span></li>`).join('');
+
+/* ---------- gallery with a viewer ---------- */
+const pics = [['ext', 'The tower at dusk'], ['suite', 'Horizon suite, evening'], ['suite_day', 'Horizon suite, morning'], ['bath', 'The bath'], ['plan', 'The suite from above'], ['dining', 'The Dining Room'],
+  ['table', 'Your table'], ['hall', 'The Hall'], ['sea', 'Sea view room'], ['pool', 'The pool at night'], ['garden', 'Twin room'], ['detail', 'Bedside']];
+$('#galleryGrid').innerHTML = pics.map((p, i) => `<button data-i="${i}" aria-label="Open picture: ${p[1]}"><img src="img/${p[0]}.jpg" alt="${p[1]}" loading="lazy"></button>`).join('');
+const light = $('#light'); let at = 0;
+const show = i => { at = (i + pics.length) % pics.length; $('#lImg').src = `img/${pics[at][0]}.jpg`; $('#lImg').alt = pics[at][1]; $('#lCap').textContent = pics[at][1]; };
+$('#galleryGrid').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { show(+b.dataset.i); light.showModal(); } };
+$('#lPrev').onclick = () => show(at - 1); $('#lNext').onclick = () => show(at + 1); $('#lClose').onclick = () => light.close();
+light.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); });
+light.addEventListener('click', e => { if (e.target === light) light.close(); });
+
+/* ---------- offers and questions ---------- */
+const OFFERS = [
+  ['Three nights by the sea', 'A slow long weekend in a Sea view room.', ['Breakfast every morning', 'One dinner for two', 'A hilot massage each'], 31500, 1],
+  ['The honeymoon', 'Four nights at the top of the tower.', ['Horizon suite with a bath for two', 'The tasting menu on your first night', 'A private boat to Mararison'], 68000, 0],
+  ['Friends in Antique', 'Two nights, two rooms, four friends.', ['Two Twin rooms side by side', 'A day at the kawa baths in Tibiao', 'Late check out at 3:00 pm'], 33000, 2],
+];
+const offers = () => $('#offerRow').innerHTML = OFFERS.map(o => `<article class="reveal in"><h3>${o[0]}</h3><p>${o[1]}</p><ul>${o[2].map(x => `<li>${x}</li>`).join('')}</ul><p class="price">${money(o[3])}</p><a class="ghost" href="#reserve" data-room="${o[4]}">Reserve this stay</a></article>`).join('');
+$('#offerRow').onclick = e => { const a = e.target.closest('[data-room]'); if (a) { f('what').selectedIndex = +a.dataset.room; bill(); } };
+$('#faqList').innerHTML = [
+  ['When can we check in and out?', 'Check in is from 2:00 pm and check out is at 12:00 noon. If your room is ready earlier it is yours, and we will hold your bags either way.'],
+  ['How do we get here?', 'Most guests fly to Iloilo and drive the coast road. We can send a car to meet you at the airport. Add it when you reserve.'],
+  ['Are children welcome?', 'Yes. Children under six stay free in their parents’ room, and the Dining Room has a menu for them.'],
+  ['Can we bring a pet?', 'We are sorry, pets cannot stay at the hotel.'],
+  ['Is breakfast included?', 'Breakfast for two is included with every room, served from 6:00 to 10:00 am.'],
+  ['Can we hold a wedding here?', 'Yes. The Hall seats 120 at round tables, and one planner looks after you from the first call.'],
+].map(q => `<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('');
+
+/* ---------- the reservation ---------- */
+const f = id => $('#f-' + id);
+f('what').innerHTML = stay.map(p => `<option>${p.label.replace(/s$/, '')}</option>`).join('');
+const today = new Date(), iso = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+f('from').min = f('to').min = iso(today);
+const nice = s => new Date(s + 'T12:00').toLocaleDateString('en-PH', { day: 'numeric', month: 'long', year: 'numeric' });
+function bill() {
+  const p = stay[f('what').selectedIndex], a = f('from').value, b = f('to').value, g = Math.max(1, +f('guests').value || 2), n = f('name').value.trim();
+  const nights = a && b ? Math.round((new Date(b) - new Date(a)) / 864e5) : 0, rows = [];
+  if (!a) $('#msg').textContent = 'Choose your dates and we will work out the stay.';
+  else if (nights < 1) $('#msg').textContent = 'Choose a leaving date after the day you arrive.';
+  if (nights > 0) {
+    let total = nights * p.rate; rows.push([`${p.label.replace(/s$/, '')}, ${nights} ${nights === 1 ? 'night' : 'nights'}`, money(total)]);
+    if (f('transfer').checked) { total += 4500; rows.push(['Airport transfer from Iloilo', money(4500)]); }
+    if (f('dinner').checked) { total += 3800 * g; rows.push([`Tasting menu for ${g}`, money(3800 * g)]); }
+    rows.push(['Estimated total', money(total), 'total']);
+    $('#msg').textContent = `Hello Phoebe's Hotel.${n ? ' This is ' + n + '.' : ''} I would like a ${p.label.replace(/s$/, '').toLowerCase()} from ${nice(a)} to ${nice(b)} for ${g} ${g === 1 ? 'guest' : 'guests'}${f('transfer').checked ? ', with an airport transfer' : ''}${f('dinner').checked ? ', and the tasting menu on the first night' : ''}.`;
+  }
+  $('#bill').innerHTML = rows.map(r => `<div class="${r[2] || ''}"><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
+}
+$('#form').addEventListener('input', bill); $('#form').addEventListener('change', bill);
+f('from').addEventListener('change', () => { if (f('from').value) { const d = new Date(f('from').value + 'T12:00'); d.setDate(d.getDate() + 1); f('to').min = iso(d); } });
+H.ask = place => { f('what').selectedIndex = Math.min(2, place); bill(); };
+$('#copy').onclick = async () => { const b = $('#copy'); try { await navigator.clipboard.writeText($('#msg').textContent); b.textContent = 'Copied'; } catch { b.textContent = 'Select the text above to copy it'; } setTimeout(() => b.textContent = 'Copy this request', 2200); };
+
+/* ---------- small things: the bar, reveals, clips that play only on screen ---------- */
+const bar = $('#sticky'), stage = $('#stage');
+addEventListener('scroll', () => bar.classList.toggle('on', scrollY > stage.offsetHeight - 80), { passive: true });
+const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { threshold: .15 });
+document.querySelectorAll('.reveal').forEach(e => seen.observe(e));
+const poolClip = $('#poolClip');
+if (!calm) new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { if (!poolClip.src) poolClip.src = 'vid/poolnight.mp4'; poolClip.play().catch(() => {}); } else poolClip.pause(); })).observe(poolClip);
+
+rooms(); spa(); offers(); bill();
+}
