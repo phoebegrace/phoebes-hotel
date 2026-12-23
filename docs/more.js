@@ -3,13 +3,15 @@
 const $ = s => document.querySelector(s), H = window.HOTEL, calm = H.calm;
 let cur = 'PHP';
 const USD = 58;                                  // sample rate: pesos to one US dollar
-const money = n => cur === 'PHP' ? '₱' + Math.round(n).toLocaleString('en-PH') : '$' + Math.round(n / USD).toLocaleString('en-US');
+const conv = n => cur === 'PHP' ? Math.round(n) : Math.round(n / USD);                       // a peso amount in the chosen currency, whole units
+const fmt = v => cur === 'PHP' ? '₱' + v.toLocaleString('en-PH') : '$' + v.toLocaleString('en-US');
+const money = n => fmt(conv(n));
 H.money = n => money(n);
 
 /* ---------- rooms ---------- */
 const stay = H.PLACES.slice(0, 3);
 function rooms() {
-  $('#roomCards').innerHTML = stay.map((p, i) => `<button class="rc" data-go="${i}"><img src="img/${p.views[0][0]}.jpg" alt="${H.VIEWS[p.views[0][0]][0]}" loading="lazy"><div><h3>${p.label}</h3><p>${p.where}. ${p.facts[0][1]}, ${p.facts[1][1].toLowerCase()} bed, sleeps ${p.facts[2][1]}.</p><p class="from"><b>${money(p.rate)} a night</b><span>Step inside</span></p></div></button>`).join('');
+  $('#roomCards').innerHTML = stay.map((p, i) => `<button class="rc" data-go="${i}"><img src="img/${p.views[0][0]}.jpg" alt="${H.VIEWS[p.views[0][0]][0]}" loading="lazy"><div><h3>${p.label}</h3><p>${p.where}. ${p.facts[0][1]}, ${p.facts[1][1] === 'King' ? 'king bed' : 'two single beds'}, sleeps ${p.facts[2][1]}.</p><p class="from"><b>${money(p.rate)} a night</b><span>Step inside</span></p></div></button>`).join('');
   document.querySelectorAll('[data-php]').forEach(e => e.textContent = money(+e.dataset.php));
 }
 $('#roomCards').onclick = e => { const c = e.target.closest('[data-go]'); if (!c) return;          // back up to the tower, then fly into that floor
@@ -60,13 +62,16 @@ light.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(at - 1)
 light.addEventListener('click', e => { if (e.target === light) light.close(); });
 
 /* ---------- offers and questions ---------- */
+// each offer: name, line, what is in it, price, room, nights, guests
 const OFFERS = [
-  ['Three nights by the sea', 'A slow long weekend in a Sea view room.', ['Breakfast every morning', 'One dinner for two', 'A hilot massage each'], 31500, 1],
-  ['The honeymoon', 'Four nights at the top of the tower.', ['Horizon suite with a bath for two', 'The tasting menu on your first night', 'A private boat to Mararison'], 68000, 0],
-  ['Friends in Antique', 'Two nights, two rooms, four friends.', ['Two Twin rooms side by side', 'A day at the kawa baths in Tibiao', 'Late check out at 3:00 pm'], 33000, 2],
+  ['Three nights by the sea', 'A slow long weekend in a Sea view room.', ['Breakfast every morning', 'One dinner for two', 'A hilot massage each'], 31500, 1, 3, 2],
+  ['The honeymoon', 'Four nights at the top of the tower.', ['Horizon suite with a bath for two', 'The tasting menu on your first night', 'A private boat to Mararison'], 68000, 0, 4, 2],
+  ['Friends in Antique', 'Two nights, two rooms, four friends.', ['Two Twin rooms side by side', 'A day at the kawa baths in Tibiao', 'Late check out at 3:00 pm'], 33000, 2, 2, 4],
 ];
-const offers = () => $('#offerRow').innerHTML = OFFERS.map(o => `<article class="reveal in"><h3>${o[0]}</h3><p>${o[1]}</p><ul>${o[2].map(x => `<li>${x}</li>`).join('')}</ul><p class="price">${money(o[3])}</p><a class="ghost" href="#reserve" data-room="${o[4]}">Reserve this stay</a></article>`).join('');
-$('#offerRow').onclick = e => { const a = e.target.closest('[data-room]'); if (a) { f('what').selectedIndex = +a.dataset.room; bill(); } };
+let offer = null;                                // the offer being reserved, until the guest changes the room or the leaving date by hand
+const offers = () => $('#offerRow').innerHTML = OFFERS.map((o, i) => `<article class="reveal in"><h3>${o[0]}</h3><p>${o[1]}</p><ul>${o[2].map(x => `<li>${x}</li>`).join('')}</ul><p class="price">${money(o[3])}</p><a class="ghost" href="#reserve" data-offer="${i}">Reserve this stay</a></article>`).join('');
+$('#offerRow').onclick = e => { const a = e.target.closest('[data-offer]'); if (!a) return;
+  offer = OFFERS[+a.dataset.offer]; f('what').selectedIndex = offer[4]; f('guests').value = offer[6]; stretch(); bill(); };
 $('#faqList').innerHTML = [
   ['When can we check in and out?', 'Check in is from 2:00 pm and check out is at 12:00 noon. If your room is ready earlier it is yours, and we will hold your bags either way.'],
   ['How do we get here?', 'Most guests fly to Iloilo and drive the coast road. We can send a car to meet you at the airport. Add it when you reserve.'],
@@ -82,24 +87,37 @@ f('what').innerHTML = stay.map(p => `<option>${p.label.replace(/s$/, '')}</optio
 const today = new Date(), iso = d => new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 f('from').min = f('to').min = iso(today);
 const nice = s => new Date(s + 'T12:00').toLocaleDateString('en-PH', { day: 'numeric', month: 'long', year: 'numeric' });
+const later = (s, days) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + days); return iso(d); };
+const stretch = () => { if (offer && f('from').value) f('to').value = later(f('from').value, offer[5]); };      // an offer runs for a set number of nights
+let ready = false;                               // there is a request to copy
+const party = () => Math.min(6, Math.max(1, Math.floor(+f('guests').value) || 2));      // whole guests, one to six
 function bill() {
-  const p = stay[f('what').selectedIndex], a = f('from').value, b = f('to').value, g = Math.max(1, +f('guests').value || 2), n = f('name').value.trim();
-  const nights = a && b ? Math.round((new Date(b) - new Date(a)) / 864e5) : 0, rows = [];
-  if (!a) $('#msg').textContent = 'Choose your dates and we will work out the stay.';
+  const p = stay[f('what').selectedIndex], a = f('from').value, b = f('to').value, g = party(), n = f('name').value.trim();
+  const past = !!a && a < iso(today), nights = a && b && !past ? Math.round((new Date(b) - new Date(a)) / 864e5) : 0, rows = [];
+  if (!a) $('#msg').textContent = offer ? `Choose the day you arrive for “${offer[0]}”.` : 'Choose your dates and we will work out the stay.';
+  else if (past) $('#msg').textContent = 'Choose an arrival date from today onwards.';
   else if (nights < 1) $('#msg').textContent = 'Choose a leaving date after the day you arrive.';
-  if (nights > 0) {
-    let total = nights * p.rate; rows.push([`${p.label.replace(/s$/, '')}, ${nights} ${nights === 1 ? 'night' : 'nights'}`, money(total)]);
-    if (f('transfer').checked) { total += 4500; rows.push(['Airport transfer from Iloilo', money(4500)]); }
-    if (f('dinner').checked) { total += 3800 * g; rows.push([`Tasting menu for ${g}`, money(3800 * g)]); }
-    rows.push(['Estimated total', money(total), 'total']);
-    $('#msg').textContent = `Hello Phoebe's Hotel.${n ? ' This is ' + n + '.' : ''} I would like a ${p.label.replace(/s$/, '').toLowerCase()} from ${nice(a)} to ${nice(b)} for ${g} ${g === 1 ? 'guest' : 'guests'}${f('transfer').checked ? ', with an airport transfer' : ''}${f('dinner').checked ? ', and the tasting menu on the first night' : ''}.`;
+  ready = nights > 0;
+  if (ready) {
+    let total = 0;                               // each line is worked out in the chosen currency, so the lines always add up to the total
+    const add = (label, unit, qty = 1) => { const v = conv(unit) * qty; total += v; rows.push([label, fmt(v)]); };
+    const room = p.label.replace(/s$/, '');
+    if (offer) add(offer[0], offer[3]); else add(`${room}, ${nights} ${nights === 1 ? 'night' : 'nights'}`, p.rate, nights);
+    if (f('transfer').checked) add('Airport transfer from Iloilo', 4500);
+    if (f('dinner').checked) add(`Tasting menu for ${g}`, 3800, g);
+    rows.push(['Estimated total', fmt(total), 'total']);
+    $('#msg').textContent = `Hello Phoebe's Hotel.${n ? ' This is ' + n + '.' : ''} I would like ${offer ? `the offer “${offer[0]}”` : 'a ' + room.toLowerCase()} from ${nice(a)} to ${nice(b)} for ${g} ${g === 1 ? 'guest' : 'guests'}${f('transfer').checked ? ', with an airport transfer' : ''}${f('dinner').checked ? ', and the tasting menu on the first night' : ''}.`;
   }
   $('#bill').innerHTML = rows.map(r => `<div class="${r[2] || ''}"><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
 }
+for (const ev of ['input', 'change']) for (const id of ['what', 'to']) f(id).addEventListener(ev, () => { offer = null; });   // the guest's own room or leaving date replaces the offer
+f('guests').addEventListener('change', () => { if (f('guests').value !== '') f('guests').value = party(); });
 $('#form').addEventListener('input', bill); $('#form').addEventListener('change', bill);
-f('from').addEventListener('change', () => { if (f('from').value) { const d = new Date(f('from').value + 'T12:00'); d.setDate(d.getDate() + 1); f('to').min = iso(d); } });
-H.ask = place => { f('what').selectedIndex = Math.min(2, place); bill(); };
-$('#copy').onclick = async () => { const b = $('#copy'); try { await navigator.clipboard.writeText($('#msg').textContent); b.textContent = 'Copied'; } catch { b.textContent = 'Select the text above to copy it'; } setTimeout(() => b.textContent = 'Copy this request', 2200); };
+f('from').addEventListener('change', () => { if (f('from').value) { f('to').min = later(f('from').value, 1); stretch(); } });
+H.ask = place => { if (place < 3) { f('what').selectedIndex = place; offer = null; } bill(); };      // the dining room and the pool keep the room already chosen
+$('#copy').onclick = async () => { const b = $('#copy');
+  if (!ready) { b.textContent = 'Choose your dates first'; setTimeout(() => b.textContent = 'Copy this request', 2200); return; }
+  try { await navigator.clipboard.writeText($('#msg').textContent); b.textContent = 'Copied'; } catch { b.textContent = 'Select the text above to copy it'; } setTimeout(() => b.textContent = 'Copy this request', 2200); };
 
 /* ---------- small things: the bar, and clips that play only on screen ---------- */
 const bar = $('#sticky'), stage = $('#stage');

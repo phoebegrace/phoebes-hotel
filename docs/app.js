@@ -139,6 +139,7 @@ let last = 0;
 function draw(now) {
   requestAnimationFrame(draw);
   const dt = Math.min(.05, (now - last) / 1000 || 0); last = now;
+  if (Math.round(canvas.clientHeight * Math.min(devicePixelRatio || 1, 1.5)) !== canvas.height) dirty = true;      // the picture's box is changing size
   for (const i of [0, 1]) { const d = mouseTo[i] - mouse[i]; if (Math.abs(d) > .0005) { mouse[i] += d * Math.min(1, dt * 4); dirty = true; } }
   const g = R.glowTo - R.glow; if (Math.abs(g) > .002) { R.glow += g * Math.min(1, dt * 5); dirty = true; }
   if (R.A && R.B && [R.A, R.B].some(l => l.video && !l.video.paused)) dirty = true;      // keep drawing while a clip plays
@@ -159,7 +160,7 @@ const tween = (ms, fn) => new Promise(done => { const t0 = performance.now(), T 
   const step = now => { const k = Math.min(1, (now - t0) / T); fn(k); dirty = true; k < 1 ? requestAnimationFrame(step) : done(); }; requestAnimationFrame(step); });
 
 /* ---------- where things are on screen ---------- */
-function toScreen([x, y], fx) { const a = stage.clientWidth / stage.clientHeight;
+function toScreen([x, y], fx, h = stage.clientHeight) { const a = stage.clientWidth / h;
   if (a > IMG) { const s = IMG / a; return [x, (y - .5) / s + .5]; }
   const s = a / IMG, c = Math.min(1 - s / 2, Math.max(s / 2, fx)); return [(x - c) / s + .5, y]; }
 function toPicture(sx, sy, fx) { const a = stage.clientWidth / stage.clientHeight;
@@ -174,11 +175,12 @@ function setLevel(i) {
   i = Math.max(0, Math.min(LEVELS.length - 1, i)); const L = LEVELS[i], p = PLACES[L.place];
   state.level = i; state.place = L.place; $('#level').value = i;
   $('#num').textContent = L.n === 'P' ? 'Pool' : L.n === 'G' ? 'Ground' : L.n; $('#whatName').textContent = p.label; $('#what').textContent = p.text;
-  const at = FOCUS.levels[L.id]; if (at) { const [x, y] = toScreen([at[2], at[1]], FOCUS.x); $('#tick').style.transform = `translate(${x * stage.clientWidth + 10}px, ${y * stage.clientHeight - 12}px)`; $('#tickN').textContent = L.n; }
+  const at = FOCUS.levels[L.id]; if (at) { const [x, y] = toScreen([at[2], at[1]], FOCUS.x); $('#tick').style.transform = `translate(${x * stage.clientWidth + 10}px, ${y * stage.clientHeight - 12}px)`; $('#tickN').textContent = L.n;
+    $('#tick').style.visibility = x * stage.clientWidth + 74 > $('#picker').offsetLeft ? 'hidden' : ''; }      // not behind the floor panel
   dirty = true; prepare(p.views[0][0]); if (gl) clip(p.clip);
 }
-$('#level').oninput = e => setLevel(+e.target.value);
-$('#level').onkeydown = e => { if (e.key === 'Enter') enter(); };
+$('#level').oninput = e => { if (state.inside || state.busy) { e.target.value = state.level; return; } setLevel(+e.target.value); };
+$('#level').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); enter(); } };      // or the same key press would also press Back when the room opens at once
 let maskData = null;               // the mask's pixels, to know which floor the pointer is over
 function levelAt(e) { if (!maskData || state.inside || state.busy || state.blue || e.target.closest('.picker,.bar,.hero')) return -1;
   const r = stage.getBoundingClientRect(), [x, y] = toPicture((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, FOCUS.x);
@@ -191,16 +193,21 @@ stage.addEventListener('pointermove', e => {
 stage.addEventListener('click', e => { const i = levelAt(e); if (i >= 0) { setLevel(i); enter(); } });
 
 /* ---------- going in, looking around, coming back ---------- */
+const here = () => scrollY < stage.offsetHeight;          // the stage is on screen
+const endTour = () => { state.touring = false; $('#tour').textContent = 'Take the tour'; };
+let cut = 0;                                              // on a phone the card sits under the picture: its height
+function fit() { cut = matchMedia('(max-width:820px)').matches ? $('.card').offsetHeight : 0; stage.style.setProperty('--card', cut + 'px'); }
 function card(p, key) {
   $('#rWhere').textContent = p.where; $('#rName').textContent = p.label; $('#rText').textContent = key === 'plan' ? 'The suite with its roof off. Choose a dot to walk into that room.' : p.text;
   $('#rFacts').innerHTML = p.facts.concat(p.rate ? [['From', HOTEL.money(p.rate) + ' a night']] : []).map(f => `<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('');
   $('#rViews').innerHTML = p.views.length > 1 ? p.views.map(v => `<button data-v="${v[0]}" aria-pressed="${v[0] === base(key)}">${v[1]}</button>`).join('') : '';
   const b = base(key), day = key !== b;                 // bedrooms can be seen by morning or evening light
   $('#rTime').innerHTML = VIEWS[b + '_day'] ? `<button data-v="${b}" aria-pressed="${!day}">Evening</button><button data-v="${b}_day" aria-pressed="${day}">Morning</button>` : '';
-  still.alt = VIEWS[key][0]; placeDots(key);
+  $('#rAsk').textContent = p.rate ? 'Reserve this' : 'Reserve a stay';
+  still.alt = VIEWS[key][0]; fit(); placeDots(key);
 }
 function placeDots(key) { const box = $('#dots'); box.hidden = key !== 'plan'; if (key !== 'plan') return;
-  box.innerHTML = [['suite', 'Bedroom'], ['bath', 'Bath'], ['detail', 'Bedside']].map(([k, name]) => { const [x, y] = toScreen(PLAN[k], .5);
+  box.innerHTML = [['suite', 'Bedroom'], ['bath', 'Bath'], ['detail', 'Bedside']].map(([k, name]) => { const [x, y] = toScreen(PLAN[k], .5, stage.clientHeight - cut);
     return `<button data-v="${k}" style="left:${x * 100}%;top:${y * 100}%">${name}</button>`; }).join(''); }
 const usable = v => v && v.readyState >= 3 && v.duration > 0;
 
@@ -208,7 +215,7 @@ async function enter() {
   if (state.busy || state.inside) return; state.busy = true;
   if (state.blue) await blueprint(false);
   const p = PLACES[state.place], key = p.views[0][0], v = gl && clips[p.clip];
-  card(p, key); $('#room').hidden = false; stage.classList.add('moving');
+  $('#room').hidden = false; card(p, key); stage.classList.add('moving'); $('#hero').inert = $('#picker').inert = true;
   if (!gl) { still.src = 'img/' + key + '.jpg'; }
   else {
     const room = await prepare(key), ext = layers.ext;
@@ -233,7 +240,7 @@ async function enter() {
     Object.assign(R, { A: room, B: room, mix: 0, pushA: 0, pushB: 0, focus: [.5, .5] });
   }
   stage.classList.remove('moving'); stage.classList.add('inside');
-  Object.assign(state, { inside: true, view: key, busy: false }); $('#back').focus({ preventScroll: true });
+  Object.assign(state, { inside: true, view: key, busy: false }); if (here()) $('#back').focus({ preventScroll: true });
 }
 async function back() {
   if (state.busy || !state.inside) return; state.busy = true; stage.classList.remove('inside'); stage.classList.add('moving');
@@ -255,11 +262,12 @@ async function back() {
     }
     Object.assign(R, { A: ext, B: ext, mix: 0, pushA: 0, pushB: 0 }); if (room && room.video) room.video.pause();
   }
-  $('#room').hidden = true; still.alt = VIEWS.ext[0]; stage.classList.remove('moving');
-  Object.assign(state, { inside: false, view: 'ext', busy: false }); $('#level').focus({ preventScroll: true });
+  $('#room').hidden = true; still.alt = VIEWS.ext[0]; stage.classList.remove('moving'); $('#hero').inert = $('#picker').inert = false;
+  Object.assign(state, { inside: false, view: 'ext', busy: false }); if (here()) $('#level').focus({ preventScroll: true });
 }
 async function lookAt(key, from) {             // room to room; from is the point to move toward (a dot on the plan)
-  if (state.busy || key === state.view) return; state.busy = true;
+  if (state.busy || !state.inside || key === state.view) return; state.busy = true;
+  const was = document.activeElement, box = was && was.closest && was.closest('#rViews,#rTime,#dots');     // these buttons are redrawn below
   $('#dots').hidden = true;
   if (!gl) still.src = 'img/' + key + '.jpg';
   else {
@@ -269,12 +277,15 @@ async function lookAt(key, from) {             // room to room; from is the poin
     Object.assign(R, { A: b, B: b, mix: 0, pushA: 0, pushB: 0, focus: [.5, .5] });
   }
   state.view = key; card(PLACES[state.place], key); state.busy = false;
+  if (box && (document.activeElement === was || document.activeElement === document.body))                // put the keyboard back on the view just chosen
+    ((box.id !== 'dots' && box.querySelector('[data-v="' + key + '"]')) || $('#rViews [aria-pressed=true]') || $('#back')).focus({ preventScroll: true });
 }
-$('#enter').onclick = enter; $('#back').onclick = back;
+$('#enter').onclick = enter; $('#back').onclick = () => { endTour(); back(); };
 $('#rViews').onclick = $('#rTime').onclick = e => { const k = e.target.dataset?.v; if (k) lookAt(k); };
 $('#dots').onclick = e => { const b = e.target.closest('[data-v]'); if (b) lookAt(b.dataset.v, PLAN[b.dataset.v]); };
-addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { state.touring = false; if (state.inside) back(); } });   // Escape inside the picture viewer only closes the viewer
-addEventListener('resize', () => { dirty = true; setLevel(state.level); if (state.inside) placeDots(state.view); });
+addEventListener('keydown', e => { if (e.key !== 'Escape' || document.querySelector('dialog[open]') || !here()) return;   // Escape inside the picture viewer only closes the viewer, and further down the page it is left alone
+  endTour(); if (state.inside) back(); });
+addEventListener('resize', () => { dirty = true; setLevel(state.level); if (state.inside) { fit(); placeDots(state.view); } });
 
 /* ---------- the blueprint ---------- */
 async function blueprint(on) {
@@ -285,19 +296,21 @@ $('#bp').onclick = () => { if (!state.busy && gl) blueprint(!state.blue); };
 
 /* ---------- the tour: every place in turn ---------- */
 const wait = ms => new Promise(r => setTimeout(r, calm ? 300 : ms));
+let run = 0;                                   // each tour has a number, so stopping and starting quickly never leaves two running
 async function tour() {
-  if (state.touring) { state.touring = false; return; }
+  if (state.touring) { endTour(); return; }
+  const me = ++run, on = () => state.touring && me === run;
   state.touring = true; $('#tour').textContent = 'Stop the tour'; if (state.inside) await back();
   for (const lv of [12, 8, 3, 1, 0]) {
-    if (!state.touring) break; setLevel(lv); await wait(1100); if (!state.touring) break;
-    await enter(); await wait(2600);
-    for (const v of PLACES[state.place].views.slice(1, 3)) { if (!state.touring) break; await lookAt(v[0]); await wait(2400); }
+    if (!on()) break; setLevel(lv); await wait(1100); if (!on()) break;
+    await enter(); if (on()) await wait(2600);
+    for (const v of PLACES[state.place].views.slice(1, 3)) { if (!on()) break; await lookAt(v[0]); if (on()) await wait(2400); }
     await back(); await wait(500);
   }
-  state.touring = false; $('#tour').textContent = 'Take the tour';
+  if (me === run) endTour();
 }
 $('#tour').onclick = tour;
-$('#rAsk').onclick = () => { state.touring = false; HOTEL.ask(state.place, state.view); };
+$('#rAsk').onclick = () => { endTour(); HOTEL.ask(state.place, state.view); };
 Object.assign(HOTEL, { setLevel, enter, back, lookAt, tour });
 
 const askClip = $('#askClip');
