@@ -122,7 +122,8 @@ function initGL() {
   flatTex = makeTex(null); vidTex = makeTex(null);
 }
 const picture = file => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = 'img/' + file; });
-const load = (file, nearest) => tex[file] ||= picture(file).then(im => makeTex(im, nearest));
+const load = (file, nearest) => tex[file] ||= picture(file).then(im => makeTex(im, nearest), e => { tex[file] = null; throw e; });   // a picture that failed is asked for again next time
+const soon = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise(r => setTimeout(r, ms, null))]);              // p's value, or null if it fails or takes longer than ms
 const layers = {};                 // view key -> {t, d, fx, useD}
 async function prepare(key) {
   if (!gl) return null;
@@ -130,7 +131,7 @@ async function prepare(key) {
     const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.src = 'vid/poolnight.mp4'; v.load();
     layers[key] = { t: makeTex(await picture('pool.jpg')), d: flatTex, fx: .5, useD: 0, video: v };
   }
-  if (!layers[key]) { const [t, d] = await Promise.all([load(key + '.jpg'), load(key + '_d.jpg')]); layers[key] = { t, d, fx: VIEWS[key][1], useD: 1 }; }
+  if (!layers[key]) { const [t, d] = await Promise.all([load(key + '.jpg'), load(key + '_d.jpg').catch(() => null)]); layers[key] = { t, d: d || flatTex, fx: VIEWS[key][1], useD: d ? 1 : 0 }; }   // without its depth picture a room is simply flat
   return layers[key];
 }
 function size() { const r = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(canvas.clientWidth * r), h = Math.round(canvas.clientHeight * r);
@@ -172,12 +173,14 @@ const clips = {};
 function clip(name) { if (clips[name]) return clips[name];
   const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = 'vid/' + name + '.mp4'; v.load(); return clips[name] = v; }
 function setLevel(i) {
-  i = Math.max(0, Math.min(LEVELS.length - 1, i)); const L = LEVELS[i], p = PLACES[L.place];
+  i = Math.max(0, Math.min(LEVELS.length - 1, i)); if ((state.busy || state.inside) && i !== state.level) return;      // the floor cannot change during a flight or inside a room
+  const L = LEVELS[i], p = PLACES[L.place];
   state.level = i; state.place = L.place; $('#level').value = i;
   $('#num').textContent = L.n === 'P' ? 'Pool' : L.n === 'G' ? 'Ground' : L.n; $('#whatName').textContent = p.label; $('#what').textContent = p.text;
+  $('#level').setAttribute('aria-valuetext', $('#num').textContent + ', ' + p.label);                                    // read out the level shown, not the slider's own count
   const at = FOCUS.levels[L.id]; if (at) { const [x, y] = toScreen([at[2], at[1]], FOCUS.x); $('#tick').style.transform = `translate(${x * stage.clientWidth + 10}px, ${y * stage.clientHeight - 12}px)`; $('#tickN').textContent = L.n;
     $('#tick').style.visibility = x * stage.clientWidth + 74 > $('#picker').offsetLeft ? 'hidden' : ''; }      // not behind the floor panel
-  dirty = true; prepare(p.views[0][0]); if (gl) clip(p.clip);
+  dirty = true; prepare(p.views[0][0]).catch(() => {}); if (gl && !calm) clip(p.clip);                                  // with reduced motion there is no fly-in, so no clip
 }
 $('#level').oninput = e => { if (state.inside || state.busy) { e.target.value = state.level; return; } setLevel(+e.target.value); };
 $('#level').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); enter(); } };      // or the same key press would also press Back when the room opens at once
@@ -199,7 +202,7 @@ let cut = 0;                                              // on a phone the card
 function fit() { cut = matchMedia('(max-width:820px)').matches ? $('.card').offsetHeight : 0; stage.style.setProperty('--card', cut + 'px'); }
 function card(p, key) {
   $('#rWhere').textContent = p.where; $('#rName').textContent = p.label; $('#rText').textContent = key === 'plan' ? 'The suite with its roof off. Choose a dot to walk into that room.' : p.text;
-  $('#rFacts').innerHTML = p.facts.concat(p.rate ? [['From', HOTEL.money(p.rate) + ' a night']] : []).map(f => `<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('');
+  $('#rFacts').innerHTML = p.facts.concat(p.rate ? [['From', `<span data-php="${p.rate}">${HOTEL.money(p.rate)}</span> a night`]] : []).map(f => `<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('');
   $('#rViews').innerHTML = p.views.length > 1 ? p.views.map(v => `<button data-v="${v[0]}" aria-pressed="${v[0] === base(key)}">${v[1]}</button>`).join('') : '';
   const b = base(key), day = key !== b;                 // bedrooms can be seen by morning or evening light
   $('#rTime').innerHTML = VIEWS[b + '_day'] ? `<button data-v="${b}" aria-pressed="${!day}">Evening</button><button data-v="${b}_day" aria-pressed="${day}">Morning</button>` : '';
@@ -210,6 +213,10 @@ function placeDots(key) { const box = $('#dots'); box.hidden = key !== 'plan'; i
   box.innerHTML = [['suite', 'Bedroom'], ['bath', 'Bath'], ['detail', 'Bedside']].map(([k, name]) => { const [x, y] = toScreen(PLAN[k], .5, stage.clientHeight - cut);
     return `<button data-v="${k}" style="left:${x * 100}%;top:${y * 100}%">${name}</button>`; }).join(''); }
 const usable = v => v && v.readyState >= 3 && v.duration > 0;
+function atTower() {                                      // the tower with its controls back, ready for the next choice
+  $('#room').hidden = true; still.alt = VIEWS.ext[0]; stage.classList.remove('moving'); $('#hero').inert = $('#picker').inert = false;
+  Object.assign(state, { inside: false, view: 'ext', busy: false }); if (here()) $('#level').focus({ preventScroll: true });
+}
 
 async function enter() {
   if (state.busy || state.inside) return; state.busy = true;
@@ -218,19 +225,22 @@ async function enter() {
   $('#room').hidden = false; card(p, key); stage.classList.add('moving'); $('#hero').inert = $('#picker').inert = true;
   if (!gl) { still.src = 'img/' + key + '.jpg'; }
   else {
-    const room = await prepare(key), ext = layers.ext;
+    const room = await soon(prepare(key), 8000), ext = layers.ext;
+    if (!room) return atTower();                                                    // the room's picture did not arrive: stay at the tower
     if (room.video) room.video.play().catch(() => {});
     let flew = false;
-    if (usable(v)) { try { v.currentTime = 0; await v.play(); flew = true; } catch (e) {} }
+    if (usable(v)) { try { v.currentTime = 0; flew = !!(await soon(v.play().then(() => true), 2000)); if (!flew) v.pause(); } catch (e) {} }
     if (flew) {
       const film = { t: vidTex, d: flatTex, fx: FOCUS.x, useD: 0, video: v };
       Object.assign(R, { A: ext, B: film, mix: 0, pushA: 0, pushB: 0 });
       await tween(380, k => { R.mix = k; });                                        // still picture hands over to the clip
       Object.assign(R, { A: film, B: room, mix: 0, focus: [.5, .5] });
-      await new Promise(res => { const tick = () => { dirty = true; film.fx = lerp(FOCUS.x, .5, v.currentTime / v.duration);
-        v.ended || v.duration - v.currentTime < .55 ? res() : requestAnimationFrame(tick); }; tick(); });
+      const whole = await new Promise(res => { let seen = -1, since = 0;              // the clip plays; if it stops arriving part-way, go on without the rest
+        const tick = () => { dirty = true; film.fx = lerp(FOCUS.x, .5, v.currentTime / v.duration);
+          const now = performance.now(); if (v.currentTime !== seen) { seen = v.currentTime; since = now; }
+          v.ended || v.duration - v.currentTime < .55 ? res(true) : now - since > 1500 ? res(false) : requestAnimationFrame(tick); }; tick(); });
       await tween(1300, k => { const e = ease(k); R.mix = ramp(.08, .9, k) ** 1.2; R.pushA = e * .9; R.pushB = (1 - e) * .28; });   // through the glass
-      v.pause(); state.film = film;
+      v.pause(); state.film = whole ? film : null;
     } else {                                                                         // no clip yet: push into the still picture
       const at = FOCUS.levels[LEVELS[state.level].id] || [.5, .5];
       Object.assign(R, { A: ext, B: room, mix: 0, focus: [at[0], at[1]] });
@@ -262,8 +272,7 @@ async function back() {
     }
     Object.assign(R, { A: ext, B: ext, mix: 0, pushA: 0, pushB: 0 }); if (room && room.video) room.video.pause();
   }
-  $('#room').hidden = true; still.alt = VIEWS.ext[0]; stage.classList.remove('moving'); $('#hero').inert = $('#picker').inert = false;
-  Object.assign(state, { inside: false, view: 'ext', busy: false }); if (here()) $('#level').focus({ preventScroll: true });
+  atTower();
 }
 async function lookAt(key, from) {             // room to room; from is the point to move toward (a dot on the plan)
   if (state.busy || !state.inside || key === state.view) return; state.busy = true;
@@ -271,7 +280,8 @@ async function lookAt(key, from) {             // room to room; from is the poin
   $('#dots').hidden = true;
   if (!gl) still.src = 'img/' + key + '.jpg';
   else {
-    const same = base(key) === base(state.view), a = layers[state.view], b = await prepare(key), reach = from ? 1.5 : same ? 0 : .32;
+    const same = base(key) === base(state.view), a = layers[state.view], b = await soon(prepare(key), 8000), reach = from ? 1.5 : same ? 0 : .32;
+    if (!b) { placeDots(state.view); state.busy = false; return; }                   // that picture did not arrive: stay with this one
     Object.assign(R, { A: a, B: b, mix: 0, focus: from || [.5, .52] });
     await tween(from ? 1900 : 1600, k => { const e = ease(k); R.pushA = e * reach; R.mix = ramp(.22, .82, k); R.pushB = same ? 0 : (1 - e) * .32; });
     Object.assign(R, { A: b, B: b, mix: 0, pushA: 0, pushB: 0, focus: [.5, .5] });
@@ -288,9 +298,11 @@ addEventListener('keydown', e => { if (e.key !== 'Escape' || document.querySelec
 addEventListener('resize', () => { dirty = true; setLevel(state.level); if (state.inside) { fit(); placeDots(state.view); } });
 
 /* ---------- the blueprint ---------- */
+let wipes = 0;                                 // only the newest wipe moves the line, so the opening wipe cannot undo a press of the button
+const wipeTo = (to, ms) => { const me = ++wipes, from = R.wipe; return tween(ms, k => { if (me === wipes) R.wipe = lerp(from, to, ease(k)); }); };
 async function blueprint(on) {
   state.blue = on; stage.classList.toggle('blue', on); $('#bp').setAttribute('aria-pressed', on); $('#bp').textContent = on ? 'See the hotel' : 'See the blueprint';
-  const from = R.wipe, to = on ? -.1 : 1.1; await tween(1700, k => { R.wipe = lerp(from, to, ease(k)); });
+  await wipeTo(on ? -.1 : 1.1, 1700);
 }
 $('#bp').onclick = () => { if (!state.busy && gl) blueprint(!state.blue); };
 
@@ -323,9 +335,9 @@ try {
   Promise.all([prepare('ext'), load('ext_m.png', true), load('ext_l.jpg')]).then(async ([ext, m, l]) => {
     maskTex = m; lineTex = l; Object.assign(R, { A: ext, B: ext }); dirty = true; requestAnimationFrame(draw); setLevel(state.level); document.body.classList.remove('loading');
     window.__hotel = { state, R, layers, clips, enter, back, lookAt, setLevel, blueprint };
-    if (!calm) { await new Promise(r => setTimeout(r, 900)); if (!state.busy && !state.inside && !state.blue) tween(2600, k => { R.wipe = lerp(-.1, 1.1, ease(k)); }); }   // the drawing becomes the building
-  });
-  picture('ext_m.png').then(im => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); maskData = x.getImageData(0, 0, c.width, c.height); });
+    if (!calm) { await new Promise(r => setTimeout(r, 900)); if (!state.busy && !state.inside && !state.blue) wipeTo(1.1, 2600); }   // the drawing becomes the building
+  }).catch(() => { gl = null; canvas.hidden = true; $('#bp').hidden = true; document.body.classList.remove('loading'); });   // the tower's own pictures did not arrive: show still pictures
+  picture('ext_m.png').then(im => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); maskData = x.getImageData(0, 0, c.width, c.height); }, () => {});
 } catch (err) { console.warn('Showing still pictures because 3D drawing is not available.', err); gl = null; canvas.hidden = true; $('#bp').hidden = true; }
 setTimeout(() => document.body.classList.remove('loading'), gl ? 7000 : 0);
 setLevel(state.level);
