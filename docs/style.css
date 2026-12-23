@@ -45,7 +45,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .picker .go{margin-top:1.1rem}
 .tick{position:absolute;left:0;top:0;display:flex;align-items:center;gap:.6rem;font-size:1rem;pointer-events:none;transition:transform .35s cubic-bezier(.2,.7,.2,1),opacity .5s;will-change:transform}
 .tick i{width:34px;height:1px;background:#fff}
-.ghost{margin-top:1.2rem;min-height:44px;padding:.4rem 1.1rem;border:1px solid #ffffff8c;background:#0000;color:#fff;font:400 .95rem Jost,sans-serif;cursor:pointer}
+.ghost{margin-top:1.2rem;min-height:44px;padding:.4rem 1.1rem;border:1px solid #ffffff8c;background:#0b1730a6;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:400 .95rem Jost,sans-serif;cursor:pointer}
 .dots button{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:.5rem;min-height:44px;padding:0 .9rem 0 .5rem;border:0;border-radius:99px;background:#101a30e6;color:#fff;font:500 .95rem Jost,sans-serif;cursor:pointer}
 .dots button::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 6px #e3ca8a40}
 .dots{transition:opacity .4s}.dots[hidden]{display:none}
