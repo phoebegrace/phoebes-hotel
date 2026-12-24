@@ -152,7 +152,8 @@ let found = null;                                // the last search that passed,
 const shared = ['from', 'to', 'adults', 'children'];
 function mirror(from, to) { for (const id of shared) if (to(id).value !== from(id).value) to(id).value = from(id).value; tidy(); }
 function tidy() { for (const g of [Q, Hs]) { for (const id of ['from', 'to']) g(id).classList.toggle('empty', !g(id).value);
-  g('from').min = iso(today); g('to').min = g('from').value ? later(g('from').value, 1) : iso(today); } }
+  const first = iso(today), next = g('from').value > first ? later(g('from').value, 1) : first;      // a field being typed in starts again if its limits are rewritten, so only write a limit that changed
+  if (g('from').min !== first) g('from').min = first; if (g('to').min !== next) g('to').min = next; } }
 function wrong(id, text) {                       // say what to change, and mark the field in both forms
   for (const g of [Q, Hs]) for (const k of [...shared, 'rooms']) g(k)?.removeAttribute('aria-invalid');
   if (id) for (const g of [Q, Hs]) g(id)?.setAttribute('aria-invalid', 'true');
