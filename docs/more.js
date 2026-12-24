@@ -146,12 +146,16 @@ const Q = id => $('#q-' + id), Hs = id => $('#h-' + id);
 const LIMIT = { adults: [0, 6, 2], children: [0, 4, 0], rooms: [1, 3, 1] };
 const whole = id => { const [lo, hi, def] = LIMIT[id], v = Q(id).value.trim(); return v === '' || isNaN(v) ? def : Math.min(hi, Math.max(lo, Math.floor(+v))); };
 const short = (s, year) => new Date(s + 'T12:00').toLocaleDateString('en-PH', { weekday: 'long', day: 'numeric', month: 'long', ...(year ? { year: 'numeric' } : {}) });
+// "Tue 12 Jan"; a day most of a year away names its year instead of its weekday
+const worded = s => { const d = new Date(s + 'T12:00'), far = Math.abs(d - today) > 300 * 864e5;
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(far ? { year: 'numeric' } : { weekday: 'short' }) }).replace(',', ''); };
 let found = null;                                // the last search that passed, so the list can be redrawn in the other currency
 
 // the two forms (the slim one on the stage and the full one below it) always show the same stay
 const shared = ['from', 'to', 'adults', 'children'];
 function mirror(from, to) { for (const id of shared) if (to(id).value !== from(id).value) to(id).value = from(id).value; tidy(); }
-function tidy() { for (const g of [Q, Hs]) { for (const id of ['from', 'to']) g(id).classList.toggle('empty', !g(id).value);
+function tidy() { for (const g of [Q, Hs]) { for (const id of ['from', 'to']) { const v = g(id).value, c = g(id).parentNode; g(id).classList.toggle('empty', !v);
+    if (v) c.dataset.said = worded(v); else delete c.dataset.said; }      // the chosen day in words, shown over the field while it is not being typed in
   const first = iso(today), next = g('from').value > first ? later(g('from').value, 1) : first;      // a field being typed in starts again if its limits are rewritten, so only write a limit that changed
   if (g('from').min !== first) g('from').min = first; if (g('to').min !== next) g('to').min = next; } }
 function wrong(id, text) {                       // say what to change, and mark the field in both forms
@@ -188,11 +192,11 @@ function list() {
     else if (use > 3) { r.state = 'no'; r.tag = 'Not suitable for this party'; r.why.push(`Each room sleeps ${sleeps}. ${cap(party)} would need ${words[use]} of them, and we hold up to three rooms for one stay.`); }
     else if (free < use) { r.state = 'full'; r.tag = 'Not available for these dates';
       r.why.push(free ? `Only ${count(free, 'room')} left on the night of ${short(tight)}, and your party needs ${words[use]}.` : `Fully reserved on the night of ${short(tight)}.`); }
-    else { r.state = 'ok'; r.score = (r.split ? 60 : 100) + (bed ? (bed === s.bed ? 30 : -30) : 0) + (kids && s.kids && !r.split ? 10 : 0);
-      r.why.push(use === 1 ? `Sleeps ${sleeps}, so your party of ${party} shares one room.` : r.split ? `One room sleeps ${sleeps}, so ${party} take ${words[use]} rooms side by side.` : `${cap(words[use])} rooms, as you asked, with space for ${party}.`,
+    else { r.state = 'ok'; r.score = 100 - 40 * (use - rooms) + (bed ? (bed === s.bed ? 30 : -30) : 0);      // fewer rooms first, then the bed asked for; the price settles a tie
+      r.why.push(use === 1 ? adults + kids === 1 ? `Sleeps ${sleeps}: the room is yours alone.` : `Sleeps ${sleeps}, so your party of ${party} shares one room.` : r.split ? `One room sleeps ${sleeps}, so ${party} take ${words[use]} rooms side by side.` : `${cap(words[use])} rooms, as you asked, with space for ${party}.`,
         cap(BED[s.bed]) + (use > 1 ? ' in each room' : '') + (bed ? bed === s.bed ? ', as you asked.' : `, not the ${BED[bed].replace(/^a /, '')} you asked for.` : '.'),
         `${p.where}: ${SETTING[i]}. ${p.facts[0][1]}.`,
-        free <= 3 ? `Only ${count(free, 'room')} left for these nights.` : `Free on ${nights === 1 ? 'your night' : nights === 2 ? 'both nights' : 'all ' + nights + ' nights'}.`); }
+        free <= 3 ? `Only ${count(free, 'room')} left for ${nights === 1 ? 'this night' : 'these nights'}.` : `Free on ${nights === 1 ? 'your night' : nights === 2 ? 'both nights' : 'all ' + nights + ' nights'}.`); }
     return r; });
   const rank = { ok: 0, full: 1, no: 2 };
   out.sort((x, y) => rank[x.state] - rank[y.state] || (y.score || 0) - (x.score || 0) || x.total - y.total || x.i - y.i);

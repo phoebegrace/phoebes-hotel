@@ -205,8 +205,13 @@ form.sf{display:flex;gap:0;padding:0;background:#ffffff0a;border:1px solid #ffff
 .sf label{display:block;font-size:.72rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:#ffffffa8;white-space:nowrap}
 .sf .cell input:not([type=range]):not([type=checkbox]),.sf .cell select{min-height:36px;padding:0;border:0;border-radius:0;background:none;font:300 1.2rem/1.2 Jost,sans-serif;color:#fff;color-scheme:dark;-webkit-appearance:none;appearance:none}
 .sf input[type=date]{cursor:text;min-width:8.6em}
-.sf input[type=date].empty{color:#ffffff8c}
+.sf .cell input[type=date].empty{color:#ffffff8c}
 .sf input[type=date]::-webkit-date-and-time-value{text-align:left}
+.sf .date>label{grid-area:1/1}.sf .date>input{grid-area:2/1}
+.sf .date[data-said]::after{content:attr(data-said);grid-area:2/1;align-self:center;pointer-events:none;font:300 1.2rem/1.2 Jost,sans-serif;color:#fff;white-space:nowrap}
+.sf .cell.date[data-said]>input[type=date]{color:transparent}
+.sf.slim .date[data-said]::after{font-size:.92rem;font-weight:400}
+@media(hover:hover) and (pointer:fine){.sf .date[data-said]:focus-within::after{content:none}.sf .cell.date[data-said]>input[type=date]:focus{color:#fff}}
 .sf input[type=date]::-webkit-calendar-picker-indicator{opacity:.6;cursor:pointer;padding:.3rem;margin:0}
 .sf .cell select{padding-right:1.5rem;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23fff' stroke-opacity='.7' stroke-width='1.2'/%3E%3C/svg%3E") right .1rem center/12px 8px no-repeat}
 .sf .date{flex:1.35 1 0}.sf .cell:has(select){flex:1.5 1 0}
@@ -232,9 +237,9 @@ form.sf{display:flex;gap:0;padding:0;background:#ffffff0a;border:1px solid #ffff
 .find .sf{margin-top:clamp(1.8rem,3.5vw,3rem)}
 .find-msg{margin-top:1.1rem;min-height:1.6em;color:#ffffffd9}.find-msg.bad{color:var(--lamp)}
 .find-note{margin-top:.2rem;font-size:.88rem;color:#ffffff8f;max-width:70ch}
-.found{margin-top:clamp(2.5rem,5vw,4.5rem);animation:arrive .7s cubic-bezier(.2,.7,.2,1)}.found[hidden]{display:none}
+.found{margin-top:clamp(2.5rem,5vw,4.5rem)}.found .res,.found .found-sum{animation:arrive .7s cubic-bezier(.2,.7,.2,1)}.found[hidden]{display:none}
 @keyframes arrive{from{opacity:0;transform:translateY(18px)}}
-.found h3{font-size:clamp(1.6rem,2.6vw,2.4rem);scroll-margin-top:6rem}.found h3:focus{outline:0}
+.found h3{font-size:clamp(1.6rem,2.6vw,2.4rem);scroll-margin-top:7rem}.found h3:focus{outline:0}
 .found-sum{display:flex;flex-wrap:wrap;gap:.3rem 0;margin-top:.9rem;color:#ffffffc9}
 .found-sum span+span::before{content:"";display:inline-block;width:1px;height:.85em;margin:0 .9rem;background:#ffffff59;vertical-align:-.05em}
 .res{list-style:none;padding:0;margin-top:clamp(1.6rem,3vw,2.6rem);border-top:1px solid #ffffff2e}
@@ -302,7 +307,10 @@ form.sf{display:flex;gap:0;padding:0;background:#ffffff0a;border:1px solid #ffff
   .offer-row{grid-template-columns:1fr}.offer-row article{border-left:0;padding-left:0;padding-right:0;border-top:1px solid #ffffff2e}.offer-row article:first-child{border-top:0}
   .cols{grid-template-columns:1fr}.sticky div a:not(.pill){display:none}
   .found-sum span:first-child{flex-basis:100%}.found-sum span:nth-child(2)::before{display:none}
-  .res>li{grid-template-columns:1fr;gap:1.1rem;padding:1.6rem 0 1.9rem}.res img{aspect-ratio:16/10}
+  .res>li{grid-template-columns:minmax(0,1fr) auto;gap:0 1rem;padding:1.6rem 0 1.9rem;align-items:center}.res img{aspect-ratio:16/10}
+  .res-what,.res-do{display:contents}.res>li>img,.res .tag,.res h4,.res .rate,.res ul,.res .ghost{grid-column:1/-1}
+  .res .tag{order:1;margin-top:1.2rem}.res h4{order:2}.res .rate{order:3;margin-top:.9rem}.res .sum{order:4;margin:.5rem 0 0}.res .go{order:4;width:auto;margin-top:.5rem;padding-inline:1.5rem}
+  .res ul{order:5;margin-top:1.3rem}.res .ghost{order:6;margin-top:1.3rem}.res-no .rate,.res-full .rate{margin-top:.7rem}
   .full .cell{padding:.8rem .9rem .85rem}.full .cell:nth-child(n+3):nth-child(-n+5){grid-column:span 3}.full .cell:nth-child(4){border-right:0}.full .cell:nth-child(5){border-right:1px solid #ffffff24}.full .cell:nth-child(6){grid-column:span 3}
   .sf.full .cell input:not([type=range]):not([type=checkbox]),.sf.full .cell select{font-size:1.08rem;min-height:44px}.sf input[type=date]{min-width:0;width:100%}
   .step button{width:44px;height:44px}.step{justify-content:space-between}
