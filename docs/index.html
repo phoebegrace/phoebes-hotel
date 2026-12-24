@@ -14,7 +14,7 @@
 </head>
 <body class="loading">
 <div class="veil" aria-hidden="true"><div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="33.6" y="4.5" width="2.7" height="34.8" rx=".6"/><rect x="4.6" y="37.4" width="28.0" height="1.9" rx=".5"/><rect x="5.3" y="33.2" width="27.3" height="1.9" rx=".5"/><rect x="7.0" y="29.0" width="25.6" height="1.9" rx=".5"/><rect x="9.3" y="24.8" width="23.3" height="1.9" rx=".5"/><rect x="12.3" y="20.6" width="20.3" height="1.9" rx=".5"/><rect x="15.9" y="16.4" width="16.7" height="1.9" rx=".5"/><rect x="20.0" y="12.2" width="12.6" height="1.9" rx=".5"/><rect x="24.6" y="8.0" width="8.0" height="1.9" rx=".5"/></g><path d="M5 43.2h38M12.5 46.2h23" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="wm"><b>Phoebe's</b><small>Hotel</small></span></div><i></i></div>
-<nav class="sticky" id="sticky" aria-label="Sections"><a class="logo" href="#stage" aria-label="Phoebe's Hotel, back to the top"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="33.6" y="4.5" width="2.7" height="34.8" rx=".6"/><rect x="4.6" y="37.4" width="28.0" height="1.9" rx=".5"/><rect x="5.3" y="33.2" width="27.3" height="1.9" rx=".5"/><rect x="7.0" y="29.0" width="25.6" height="1.9" rx=".5"/><rect x="9.3" y="24.8" width="23.3" height="1.9" rx=".5"/><rect x="12.3" y="20.6" width="20.3" height="1.9" rx=".5"/><rect x="15.9" y="16.4" width="16.7" height="1.9" rx=".5"/><rect x="20.0" y="12.2" width="12.6" height="1.9" rx=".5"/><rect x="24.6" y="8.0" width="8.0" height="1.9" rx=".5"/></g><path d="M5 43.2h38M12.5 46.2h23" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="wm"><b>Phoebe's</b><small>Hotel</small></span></a><div><a href="#rooms">Rooms</a><a href="#dining">Dining</a><a href="#spa">Spa</a><a href="#events">Events</a><a href="#around">Antique</a><a href="#gallery">Gallery</a><a class="pill" href="#reserve">Reserve</a></div></nav>
+<nav class="sticky" id="sticky" aria-label="Sections"><a class="logo" href="#stage" aria-label="Phoebe's Hotel, back to the top"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="33.6" y="4.5" width="2.7" height="34.8" rx=".6"/><rect x="4.6" y="37.4" width="28.0" height="1.9" rx=".5"/><rect x="5.3" y="33.2" width="27.3" height="1.9" rx=".5"/><rect x="7.0" y="29.0" width="25.6" height="1.9" rx=".5"/><rect x="9.3" y="24.8" width="23.3" height="1.9" rx=".5"/><rect x="12.3" y="20.6" width="20.3" height="1.9" rx=".5"/><rect x="15.9" y="16.4" width="16.7" height="1.9" rx=".5"/><rect x="20.0" y="12.2" width="12.6" height="1.9" rx=".5"/><rect x="24.6" y="8.0" width="8.0" height="1.9" rx=".5"/></g><path d="M5 43.2h38M12.5 46.2h23" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="wm"><b>Phoebe's</b><small>Hotel</small></span></a><div><a href="#rooms">Rooms</a><a href="#dining">Dining</a><a href="#spa">Spa</a><a href="#events">Events</a><a href="#around">Antique</a><a href="#gallery">Gallery</a><a class="pill seek" href="#search">Search</a><a class="pill" href="#reserve">Reserve</a></div></nav>
 <section class="stage" id="stage" aria-label="Explore the hotel">
   <img id="still" alt="">
   <canvas id="gl" aria-hidden="true"></canvas>
@@ -22,7 +22,8 @@
 
   <header class="bar">
     <a class="logo" href="#stage" aria-label="Phoebe's Hotel, back to the top"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="33.6" y="4.5" width="2.7" height="34.8" rx=".6"/><rect x="4.6" y="37.4" width="28.0" height="1.9" rx=".5"/><rect x="5.3" y="33.2" width="27.3" height="1.9" rx=".5"/><rect x="7.0" y="29.0" width="25.6" height="1.9" rx=".5"/><rect x="9.3" y="24.8" width="23.3" height="1.9" rx=".5"/><rect x="12.3" y="20.6" width="20.3" height="1.9" rx=".5"/><rect x="15.9" y="16.4" width="16.7" height="1.9" rx=".5"/><rect x="20.0" y="12.2" width="12.6" height="1.9" rx=".5"/><rect x="24.6" y="8.0" width="8.0" height="1.9" rx=".5"/></g><path d="M5 43.2h38M12.5 46.2h23" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="wm"><b>Phoebe's</b><small>Hotel</small></span></a>
-    <nav><a href="#rooms">Rooms</a><a href="#dining">Dining</a><a href="#spa">Spa</a><a href="#events">Events</a><a href="#reserve" class="pill">Reserve</a></nav>
+    <form class="sf slim" id="hsearch" novalidate aria-label="Search for a stay"><div class="cell date"><label for="h-from">Arriving</label><input type="date" id="h-from"></div><div class="cell date"><label for="h-to">Leaving</label><input type="date" id="h-to"></div><div class="cell"><label for="h-adults">Adults</label><span class="step"><button type="button" data-step="-1" data-for="h-adults" aria-label="One adult fewer">−</button><input type="number" id="h-adults" min="0" max="6" value="2" inputmode="numeric"><button type="button" data-step="1" data-for="h-adults" aria-label="One more adult">+</button></span></div><div class="cell"><label for="h-children">Children</label><span class="step"><button type="button" data-step="-1" data-for="h-children" aria-label="One child fewer">−</button><input type="number" id="h-children" min="0" max="4" value="0" inputmode="numeric"><button type="button" data-step="1" data-for="h-children" aria-label="One more child">+</button></span></div><button class="go" type="submit">Search</button></form>
+    <nav><a href="#rooms">Rooms</a><a href="#dining">Dining</a><a href="#spa">Spa</a><a href="#events">Events</a><a href="#search" class="pill seek">Search</a><a href="#reserve" class="pill">Reserve</a></nav>
   </header>
 
   <div class="hero" id="hero">
@@ -59,6 +60,30 @@
 </section>
 
 <main>
+  <section id="search" class="find" aria-labelledby="findH">
+    <div class="wrap">
+      <h2 id="findH" class="reveal">Find your room</h2>
+      <p class="lede reveal">Tell us when you are coming and who is travelling, and we will suggest the rooms that suit you best.</p>
+      <form class="sf full" id="qsearch" novalidate aria-labelledby="findH">
+        <div class="cell date"><label for="q-from">Arriving</label><input type="date" id="q-from"></div>
+        <div class="cell date"><label for="q-to">Leaving</label><input type="date" id="q-to"></div>
+        <div class="cell"><label for="q-adults">Adults</label><span class="step"><button type="button" data-step="-1" data-for="q-adults" aria-label="One adult fewer">−</button><input type="number" id="q-adults" min="0" max="6" value="2" inputmode="numeric"><button type="button" data-step="1" data-for="q-adults" aria-label="One more adult">+</button></span></div>
+        <div class="cell"><label for="q-children">Children</label><span class="step"><button type="button" data-step="-1" data-for="q-children" aria-label="One child fewer">−</button><input type="number" id="q-children" min="0" max="4" value="0" inputmode="numeric"><button type="button" data-step="1" data-for="q-children" aria-label="One more child">+</button></span></div>
+        <div class="cell"><label for="q-rooms">Rooms</label><span class="step"><button type="button" data-step="-1" data-for="q-rooms" aria-label="One room fewer">−</button><input type="number" id="q-rooms" min="1" max="3" value="1" inputmode="numeric"><button type="button" data-step="1" data-for="q-rooms" aria-label="One more room">+</button></span></div>
+        <div class="cell"><label for="q-bed">Bed</label><select id="q-bed"><option value="">No preference</option><option value="king">King bed</option><option value="twin">Two single beds</option></select></div>
+        <button class="go" type="submit">Search</button>
+      </form>
+      <p class="find-msg" id="q-msg" role="status" aria-live="polite"></p>
+      <p class="find-note">Children under six stay free in their parents' room and need not be counted. Availability here is a sample, like the rest of this concept.</p>
+      <div class="found" id="found" hidden>
+        <div class="head"><h3 id="foundH" tabindex="-1">Rooms for your stay</h3>
+          <div class="seg" role="group" aria-label="Currency"><button data-cur="PHP" aria-pressed="true">₱ Peso</button><button data-cur="USD" aria-pressed="false">$ Dollar</button></div></div>
+        <p class="found-sum" id="foundSum"></p>
+        <ol class="res" id="resList"></ol>
+      </div>
+    </div>
+  </section>
+
   <section class="intro wrap">
     <p class="lead reveal">A white tower on a quiet coast, where every room faces the sea and every evening ends at the water.</p>
     <dl class="stats reveal"><div><dd>12</dd><dt>floors above the sea</dt></div><div><dd>84</dd><dt>rooms and suites</dt></div><div><dd>2</dd><dt>places to eat and drink</dt></div><div><dd>1</dd><dt>pool in the sky</dt></div></dl>
@@ -145,8 +170,9 @@
         <label class="wide">Room<select id="f-what"></select></label>
         <label>Arriving<input type="date" id="f-from"></label>
         <label>Leaving<input type="date" id="f-to"></label>
-        <label>Guests<input type="number" id="f-guests" min="1" max="6" value="2" inputmode="numeric"></label>
-        <label>Your name<input id="f-name" autocomplete="name"></label>
+        <label>Guests<input type="number" id="f-guests" min="1" max="10" value="2" inputmode="numeric"></label>
+        <label>Rooms<input type="number" id="f-rooms" min="1" max="3" value="1" inputmode="numeric"></label>
+        <label class="wide">Your name<input id="f-name" autocomplete="name"></label>
         <label class="wide check"><input type="checkbox" id="f-transfer"> Add an airport transfer from Iloilo</label>
         <label class="wide check"><input type="checkbox" id="f-dinner"> Add the tasting menu on the first night</label>
       </form>

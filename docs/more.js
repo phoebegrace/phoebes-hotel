@@ -14,16 +14,18 @@ function rooms() {
   $('#roomCards').innerHTML = stay.map((p, i) => `<button class="rc" data-go="${i}"><img src="img/${p.views[0][0]}.jpg" alt="${H.VIEWS[p.views[0][0]][0]}" loading="lazy"><div><h3>${p.label}</h3><p>${p.where}. ${p.facts[0][1]}, ${p.facts[1][1] === 'King' ? 'king bed' : 'two single beds'}, sleeps ${p.facts[2][1]}.</p><p class="from"><b>${money(p.rate)} a night</b><span>Step inside</span></p></div></button>`).join('');
   document.querySelectorAll('[data-php]').forEach(e => e.textContent = money(+e.dataset.php));
 }
-let asked = 0;                                   // each press of a room card has a number, so only the card pressed last counts
-$('#roomCards').onclick = e => { const c = e.target.closest('[data-go]'); if (!c) return;          // back up to the tower, then fly into that floor
+let asked = 0;                                   // each request to see a room has a number, so only the one pressed last counts
+function fly(i) {                                // back up to the tower, then fly into that room's floor
   if (H.state.touring) H.tour();                                                                      // choosing a room yourself ends the tour
   const me = ++asked, start = async () => { if (me !== asked) return;
     if (H.state.busy) { setTimeout(start, 200); return; }                                            // a flight is under way: let it land first
     if (H.state.inside) { await H.back(); if (me !== asked || H.state.busy || H.state.inside) return; }
-    H.setLevel([12, 8, 3][+c.dataset.go]); H.enter(); };
-  scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); setTimeout(start, calm || H.state.inside ? 0 : 800); };
-document.querySelector('.seg').onclick = e => { const b = e.target.closest('[data-cur]'); if (!b) return; cur = b.dataset.cur;
-  document.querySelectorAll('[data-cur]').forEach(x => x.setAttribute('aria-pressed', x === b)); rooms(); offers(); spa(); bill(); };
+    H.setLevel([12, 8, 3][i]); H.enter(); };
+  scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); setTimeout(start, calm || H.state.inside ? 0 : 800);
+}
+$('#roomCards').onclick = e => { const c = e.target.closest('[data-go]'); if (c) fly(+c.dataset.go); };
+document.querySelectorAll('.seg').forEach(seg => seg.onclick = e => { const b = e.target.closest('[data-cur]'); if (!b) return; cur = b.dataset.cur;
+  document.querySelectorAll('[data-cur]').forEach(x => x.setAttribute('aria-pressed', x.dataset.cur === cur)); rooms(); offers(); spa(); bill(); list(); });
 
 /* ---------- one day ---------- */
 $('#dayRail').innerHTML = [
@@ -67,16 +69,16 @@ light.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(at - 1)
 light.addEventListener('click', e => { if (e.target === light) light.close(); });
 
 /* ---------- offers and questions ---------- */
-// each offer: name, line, what is in it, price, room, nights, guests
+// each offer: name, line, what is in it, price, room, nights, guests, rooms
 const OFFERS = [
-  ['Three nights by the sea', 'A slow long weekend in a Sea view room.', ['Breakfast every morning', 'One dinner for two', 'A hilot massage each'], 31500, 1, 3, 2],
-  ['The honeymoon', 'Four nights at the top of the tower.', ['Horizon suite with a bath for two', 'The tasting menu on your first night', 'A private boat to Mararison'], 68000, 0, 4, 2],
-  ['Friends in Antique', 'Two nights, two rooms, four friends.', ['Two Twin rooms side by side', 'A day at the kawa baths in Tibiao', 'Late check out at 3:00 pm'], 33000, 2, 2, 4],
+  ['Three nights by the sea', 'A slow long weekend in a Sea view room.', ['Breakfast every morning', 'One dinner for two', 'A hilot massage each'], 31500, 1, 3, 2, 1],
+  ['The honeymoon', 'Four nights at the top of the tower.', ['Horizon suite with a bath for two', 'The tasting menu on your first night', 'A private boat to Mararison'], 68000, 0, 4, 2, 1],
+  ['Friends in Antique', 'Two nights, two rooms, four friends.', ['Two Twin rooms side by side', 'A day at the kawa baths in Tibiao', 'Late check out at 3:00 pm'], 33000, 2, 2, 4, 2],
 ];
 let offer = null;                                // the offer being reserved, until the guest changes the room or the leaving date by hand
 const offers = () => $('#offerRow').innerHTML = OFFERS.map((o, i) => `<article class="reveal in"><h3>${o[0]}</h3><p>${o[1]}</p><ul>${o[2].map(x => `<li>${x}</li>`).join('')}</ul><p class="price">${money(o[3])}</p><a class="ghost" href="#reserve" data-offer="${i}">Reserve this stay</a></article>`).join('');
 $('#offerRow').onclick = e => { const a = e.target.closest('[data-offer]'); if (!a) return;
-  offer = OFFERS[+a.dataset.offer]; f('what').selectedIndex = offer[4]; f('guests').value = offer[6]; stretch(); bill(); };
+  offer = OFFERS[+a.dataset.offer]; f('what').selectedIndex = offer[4]; f('guests').value = offer[6]; f('rooms').value = offer[7]; stretch(); bill(); };
 $('#faqList').innerHTML = [
   ['When can we check in and out?', 'Check in is from 2:00 pm and check out is at 12:00 noon. If your room is ready earlier it is yours, and we will hold your bags either way.'],
   ['How do we get here?', 'Most guests fly to Iloilo and drive the coast road. We can send a car to meet you at the airport. Add it when you reserve.'],
@@ -95,9 +97,10 @@ const nice = s => new Date(s + 'T12:00').toLocaleDateString('en-PH', { day: 'num
 const later = (s, days) => { const d = new Date(s + 'T12:00'); d.setDate(d.getDate() + days); return iso(d); };
 const stretch = () => { if (offer && f('from').value) f('to').value = later(f('from').value, offer[5]); };      // an offer runs for a set number of nights
 let ready = false;                               // there is a request to copy
-const party = () => Math.min(6, Math.max(1, Math.floor(+f('guests').value) || 2));      // whole guests, one to six
+const party = () => Math.min(10, Math.max(1, Math.floor(+f('guests').value) || 2));      // whole guests, one to ten
+const keys = () => Math.min(3, Math.max(1, Math.floor(+f('rooms').value) || 1));         // whole rooms, one to three
 function bill() {
-  const p = stay[f('what').selectedIndex], a = f('from').value, b = f('to').value, g = party(), n = f('name').value.trim();
+  const p = stay[f('what').selectedIndex], a = f('from').value, b = f('to').value, g = party(), k = keys(), n = f('name').value.trim();
   const past = !!a && a < iso(today), nights = a && b && !past ? Math.round((new Date(b) - new Date(a)) / 864e5) : 0, rows = [];
   if (!a) $('#msg').textContent = offer ? `Choose the day you arrive for “${offer[0]}”.` : 'Choose your dates and we will work out the stay.';
   else if (past) $('#msg').textContent = 'Choose an arrival date from today onwards.';
@@ -106,17 +109,18 @@ function bill() {
   if (ready) {
     let total = 0;                               // each line is worked out in the chosen currency, so the lines always add up to the total
     const add = (label, unit, qty = 1) => { const v = conv(unit) * qty; total += v; rows.push([label, fmt(v)]); };
-    const room = p.label.replace(/s$/, '');
-    if (offer) add(offer[0], offer[3]); else add(`${room}, ${nights} ${nights === 1 ? 'night' : 'nights'}`, p.rate, nights);
+    const room = p.label.replace(/s$/, ''), want = k > 1 ? `${k} ${p.label.toLowerCase()}` : 'a ' + room.toLowerCase();
+    if (offer) add(offer[0], offer[3]); else add(`${k > 1 ? k + ' ' + p.label : room}, ${nights} ${nights === 1 ? 'night' : 'nights'}`, p.rate, nights * k);
     if (f('transfer').checked) add('Airport transfer from Iloilo', 4500);
     if (f('dinner').checked) add(`Tasting menu for ${g}`, 3800, g);
     rows.push(['Estimated total', fmt(total), 'total']);
-    $('#msg').textContent = `Hello Phoebe's Hotel.${n ? ' This is ' + n + '.' : ''} I would like ${offer ? `the offer “${offer[0]}”` : 'a ' + room.toLowerCase()} from ${nice(a)} to ${nice(b)} for ${g} ${g === 1 ? 'guest' : 'guests'}${f('transfer').checked ? ', with an airport transfer' : ''}${f('dinner').checked ? ', and the tasting menu on the first night' : ''}.`;
+    $('#msg').textContent = `Hello Phoebe's Hotel.${n ? ' This is ' + n + '.' : ''} I would like ${offer ? `the offer “${offer[0]}”` : want} from ${nice(a)} to ${nice(b)} for ${g} ${g === 1 ? 'guest' : 'guests'}${f('transfer').checked ? ', with an airport transfer' : ''}${f('dinner').checked ? ', and the tasting menu on the first night' : ''}.`;
   }
   $('#bill').innerHTML = rows.map(r => `<div class="${r[2] || ''}"><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
 }
-for (const ev of ['input', 'change']) for (const id of ['what', 'to']) f(id).addEventListener(ev, () => { offer = null; });   // the guest's own room or leaving date replaces the offer
+for (const ev of ['input', 'change']) for (const id of ['what', 'to', 'rooms']) f(id).addEventListener(ev, () => { offer = null; });   // the guest's own room or leaving date replaces the offer
 f('guests').addEventListener('change', () => { if (f('guests').value !== '') f('guests').value = party(); });
+f('rooms').addEventListener('change', () => { if (f('rooms').value !== '') f('rooms').value = keys(); });
 $('#form').addEventListener('input', bill); $('#form').addEventListener('change', bill);
 f('from').addEventListener('change', () => { if (f('from').value) { f('to').min = later(f('from').value, 1); stretch(); } });
 H.ask = place => { if (place < 3) { f('what').selectedIndex = place; offer = null; } bill(); };      // the dining room and the pool keep the room already chosen
@@ -124,8 +128,103 @@ $('#copy').onclick = async () => { const b = $('#copy');
   if (!ready) { b.textContent = 'Choose your dates first'; setTimeout(() => b.textContent = 'Copy this request', 2200); return; }
   try { await navigator.clipboard.writeText($('#msg').textContent); b.textContent = 'Copied'; } catch { b.textContent = 'Select the text above to copy it'; } setTimeout(() => b.textContent = 'Copy this request', 2200); };
 
-/* ---------- small things: the bar, and clips that play only on screen ---------- */
 const bar = $('#sticky'), stage = $('#stage');
+
+/* ---------- the stay search: dates and party in, the rooms that suit them out ---------- */
+// what each room sleeps comes from the facts already on its card; the tower has seven rooms to a floor
+const SLEEPS = stay.map(p => { const s = p.facts[2][1], fl = p.where.match(/\d+/g).map(Number);
+  return { adults: +s.match(/(\d+) adult/)[1], kids: +(s.match(/(\d+) child/) || [0, 0])[1], bed: p.facts[1][1] === 'King' ? 'king' : 'twin', count: (fl[1] - fl[0] + 1) * 7 }; });
+const SETTING = ['the top of the tower, with a wall of glass and a deep bath', 'facing the water from your own balcony', 'level with the palms, with a balcony of your own'];
+const BED = { king: 'a king bed', twin: 'two single beds' };
+const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const count = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
+const cap = s => s[0].toUpperCase() + s.slice(1);
+// sample availability: the same room and night always give the same answer
+const mix = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); return (h ^ h >>> 13) >>> 0; };
+const leftOn = (i, night) => { const h = mix(i + '|' + night); return i === 1 ? 2 + (h >>> 5) % 9 : h % (i ? 17 : 13) ? 1 + (h >>> 5) % (i ? 8 : 6) : 0; };
+const Q = id => $('#q-' + id), Hs = id => $('#h-' + id);
+const LIMIT = { adults: [0, 6, 2], children: [0, 4, 0], rooms: [1, 3, 1] };
+const whole = id => { const [lo, hi, def] = LIMIT[id], v = Q(id).value.trim(); return v === '' || isNaN(v) ? def : Math.min(hi, Math.max(lo, Math.floor(+v))); };
+const short = (s, year) => new Date(s + 'T12:00').toLocaleDateString('en-PH', { weekday: 'long', day: 'numeric', month: 'long', ...(year ? { year: 'numeric' } : {}) });
+let found = null;                                // the last search that passed, so the list can be redrawn in the other currency
+
+// the two forms (the slim one on the stage and the full one below it) always show the same stay
+const shared = ['from', 'to', 'adults', 'children'];
+function mirror(from, to) { for (const id of shared) if (to(id).value !== from(id).value) to(id).value = from(id).value; tidy(); }
+function tidy() { for (const g of [Q, Hs]) { for (const id of ['from', 'to']) g(id).classList.toggle('empty', !g(id).value);
+  g('from').min = iso(today); g('to').min = g('from').value ? later(g('from').value, 1) : iso(today); } }
+function wrong(id, text) {                       // say what to change, and mark the field in both forms
+  for (const g of [Q, Hs]) for (const k of [...shared, 'rooms']) g(k)?.removeAttribute('aria-invalid');
+  if (id) for (const g of [Q, Hs]) g(id)?.setAttribute('aria-invalid', 'true');
+  $('#q-msg').textContent = text || ''; $('#q-msg').classList.toggle('bad', !!id);
+}
+function seek() {
+  for (const id in LIMIT) if (Q(id).value !== String(whole(id))) Q(id).value = whole(id);
+  mirror(Q, Hs);
+  const a = Q('from').value, b = Q('to').value, adults = whole('adults'), kids = whole('children'), rooms = whole('rooms');
+  const nights = a && b ? Math.round((new Date(b) - new Date(a)) / 864e5) : 0;
+  const no = !a ? ['from', 'Choose the day you arrive.'] : a < iso(today) ? ['from', 'Choose an arrival date from today onwards.']
+    : !b ? ['to', 'Choose the day you leave.'] : nights < 1 ? ['to', 'Choose a leaving date after the day you arrive.']
+    : nights > 30 ? ['to', 'For a stay of more than 30 nights, write to us and we will arrange it for you.']
+    : adults < 1 ? ['adults', kids ? 'Children need at least one adult travelling with them.' : 'Tell us who is coming: at least one adult.']
+    : rooms > adults ? ['rooms', 'Each room needs at least one adult. Choose fewer rooms, or add an adult.'] : null;
+  if (no) { found = null; $('#found').hidden = true; wrong(...no);
+    if (!bar.contains(document.activeElement) && scrollY < stage.offsetHeight - 80) Q(no[0]).scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+    Q(no[0]).focus({ preventScroll: scrollY < stage.offsetHeight - 80 }); return; }
+  found = { a, b, nights, adults, kids, rooms, bed: Q('bed').value }; wrong(); list();
+  $('#q-msg').textContent = $('#foundSum').dataset.said;
+  const h = $('#foundH'); h.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); h.focus({ preventScroll: true });
+}
+function list() {
+  if (!found) return;
+  const { a, b, nights, adults, kids, rooms, bed } = found;
+  const party = count(adults, 'adult') + (kids ? ' and ' + count(kids, 'child', 'children') : '');
+  const out = stay.map((p, i) => { const s = SLEEPS[i], name = p.label.replace(/s$/, ''), sleeps = p.facts[2][1].replace(',', ' and');
+    const least = Math.max(Math.ceil(adults / s.adults), Math.ceil((adults + kids) / (s.adults + s.kids))), use = Math.max(least, rooms);      // a child may take an adult's place
+    let free = s.count, tight = a; for (let n = 0; n < nights; n++) { const d = later(a, n), l = leftOn(i, d); if (l < free) { free = l; tight = d; } }
+    const r = { i, p, name, use, split: use > rooms, why: [], total: conv(p.rate) * nights * use };
+    if (least > adults) { r.state = 'no'; r.tag = 'Not suitable for this party'; r.why.push(`Each room sleeps ${sleeps} and needs an adult of its own, so it is too small for ${party}.`); }
+    else if (use > 3) { r.state = 'no'; r.tag = 'Not suitable for this party'; r.why.push(`Each room sleeps ${sleeps}. ${cap(party)} would need ${words[use]} of them, and we hold up to three rooms for one stay.`); }
+    else if (free < use) { r.state = 'full'; r.tag = 'Not available for these dates';
+      r.why.push(free ? `Only ${count(free, 'room')} left on the night of ${short(tight)}, and your party needs ${words[use]}.` : `Fully reserved on the night of ${short(tight)}.`); }
+    else { r.state = 'ok'; r.score = (r.split ? 60 : 100) + (bed ? (bed === s.bed ? 30 : -30) : 0) + (kids && s.kids && !r.split ? 10 : 0);
+      r.why.push(use === 1 ? `Sleeps ${sleeps}, so your party of ${party} shares one room.` : r.split ? `One room sleeps ${sleeps}, so ${party} take ${words[use]} rooms side by side.` : `${cap(words[use])} rooms, as you asked, with space for ${party}.`,
+        cap(BED[s.bed]) + (use > 1 ? ' in each room' : '') + (bed ? bed === s.bed ? ', as you asked.' : `, not the ${BED[bed].replace(/^a /, '')} you asked for.` : '.'),
+        `${p.where}: ${SETTING[i]}. ${p.facts[0][1]}.`,
+        free <= 3 ? `Only ${count(free, 'room')} left for these nights.` : `Free on ${nights === 1 ? 'your night' : nights === 2 ? 'both nights' : 'all ' + nights + ' nights'}.`); }
+    return r; });
+  const rank = { ok: 0, full: 1, no: 2 };
+  out.sort((x, y) => rank[x.state] - rank[y.state] || (y.score || 0) - (x.score || 0) || x.total - y.total || x.i - y.i);
+  const good = out.filter(r => r.state === 'ok'); good.forEach((r, n) => r.tag = (n ? r.split ? `Suggested as ${words[r.use]} rooms` : 'Also suits you' : r.split ? `Best match, as ${words[r.use]} rooms` : 'Best match'));
+  out.forEach(r => { if (r.state === 'full') r.why.push(good.length ? 'Try other dates, or one of the rooms above.' : 'Try other dates.'); });
+  const stayed = `${short(a)} to ${short(b, true)}`, facts = [count(nights, 'night'), party, count(rooms, 'room')];
+  $('#foundSum').innerHTML = `<span>${stayed}</span>` + facts.map(x => `<span>${x}</span>`).join('');
+  $('#foundSum').dataset.said = (good.length ? `${cap(words[good.length])} ${good.length === 1 ? 'kind of room suits' : 'kinds of room suit'} this stay. The best match is the ${good[0].name}${good[0].use > 1 ? ', as ' + words[good[0].use] + ' rooms' : ''}.` : 'No room suits this stay as it stands. The reasons are below.');
+
+  $('#resList').innerHTML = out.map((r, n) => { const k = r.p.views[0][0], ok = r.state === 'ok';
+    return `<li class="res-${r.state}${ok && !n ? ' best' : ''}"><img src="img/${k}.jpg" alt="${H.VIEWS[k][0]}" loading="lazy">
+      <div class="res-what"><p class="tag">${r.tag}</p><h4>${r.use > 1 && r.state !== 'no' ? cap(words[r.use]) + ' ' + r.p.label : r.name}</h4><ul>${r.why.map(w => `<li>${w}</li>`).join('')}</ul></div>
+      <div class="res-do"><p class="rate"><b>${money(r.p.rate)}</b> a night${ok && r.use > 1 ? ' for each room' : ''}</p>
+        ${ok ? `<p class="sum"><b>${fmt(r.total)}</b><span>for ${count(nights, 'night')}${r.use > 1 ? ', ' + words[r.use] + ' rooms' : ''}</span></p><a class="go" href="#reserve" data-reserve="${r.i}" data-rooms="${r.use}" aria-label="Reserve this: ${r.name}">Reserve this</a>` : ''}
+        <button type="button" class="ghost" data-see="${r.i}" aria-label="See the room: ${r.name}">See the room</button></div></li>`; }).join('');
+  $('#found').hidden = false;
+}
+for (const [form, g, other] of [[$('#qsearch'), Q, Hs], [$('#hsearch'), Hs, Q]]) {
+  form.addEventListener('submit', e => { e.preventDefault(); mirror(g, other); seek(); });
+  for (const ev of ['input', 'change']) form.addEventListener(ev, e => { const id = e.target.id.slice(2);
+    if (id === 'from' && ev === 'change' && g('from').value && (!g('to').value || g('to').value <= g('from').value)) g('to').value = later(g('from').value, 1);      // a first guess at the leaving day: the next morning
+    mirror(g, other); if (e.target.getAttribute('aria-invalid')) wrong(); });
+  form.addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (!b) return;
+    const box = $('#' + b.dataset.for), [lo, hi, def] = LIMIT[box.id.slice(2)], was = box.value.trim() === '' || isNaN(box.value) ? def : Math.floor(+box.value);
+    box.value = Math.min(hi, Math.max(lo, was + +b.dataset.step)); box.dispatchEvent(new Event('input', { bubbles: true })); });
+}
+$('#resList').onclick = e => { const see = e.target.closest('[data-see]'), res = e.target.closest('[data-reserve]');
+  if (see) fly(+see.dataset.see);
+  if (res && found) { offer = null; f('what').selectedIndex = +res.dataset.reserve; f('from').value = found.a; f('to').min = later(found.a, 1); f('to').value = found.b;
+    f('guests').value = found.adults + found.kids; f('rooms').value = res.dataset.rooms; bill(); } };
+tidy();
+
+/* ---------- small things: the bar, and clips that play only on screen ---------- */
 addEventListener('scroll', () => bar.classList.toggle('on', scrollY > stage.offsetHeight - 80), { passive: true });
 const poolClip = $('#poolClip');
 if (!calm) new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { if (!poolClip.src) poolClip.src = 'vid/poolnight.mp4'; poolClip.play().catch(() => {}); } else poolClip.pause(); })).observe(poolClip);
