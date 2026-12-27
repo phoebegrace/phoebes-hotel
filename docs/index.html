@@ -10,11 +10,12 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body class="loading">
 <div class="veil" aria-hidden="true"><div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="33.6" y="4.5" width="2.7" height="34.8" rx=".6"/><rect x="4.6" y="37.4" width="28.0" height="1.9" rx=".5"/><rect x="5.3" y="33.2" width="27.3" height="1.9" rx=".5"/><rect x="7.0" y="29.0" width="25.6" height="1.9" rx=".5"/><rect x="9.3" y="24.8" width="23.3" height="1.9" rx=".5"/><rect x="12.3" y="20.6" width="20.3" height="1.9" rx=".5"/><rect x="15.9" y="16.4" width="16.7" height="1.9" rx=".5"/><rect x="20.0" y="12.2" width="12.6" height="1.9" rx=".5"/><rect x="24.6" y="8.0" width="8.0" height="1.9" rx=".5"/></g><path d="M5 43.2h38M12.5 46.2h23" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="wm"><b>Phoebe's</b><small>Hotel</small></span></div><i></i></div>
-<nav class="sticky" id="sticky" aria-label="Sections"><a class="logo" href="#stage" aria-label="Phoebe's Hotel, back to the top"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="33.6" y="4.5" width="2.7" height="34.8" rx=".6"/><rect x="4.6" y="37.4" width="28.0" height="1.9" rx=".5"/><rect x="5.3" y="33.2" width="27.3" height="1.9" rx=".5"/><rect x="7.0" y="29.0" width="25.6" height="1.9" rx=".5"/><rect x="9.3" y="24.8" width="23.3" height="1.9" rx=".5"/><rect x="12.3" y="20.6" width="20.3" height="1.9" rx=".5"/><rect x="15.9" y="16.4" width="16.7" height="1.9" rx=".5"/><rect x="20.0" y="12.2" width="12.6" height="1.9" rx=".5"/><rect x="24.6" y="8.0" width="8.0" height="1.9" rx=".5"/></g><path d="M5 43.2h38M12.5 46.2h23" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="wm"><b>Phoebe's</b><small>Hotel</small></span></a><div><a href="#rooms">Rooms</a><a href="#dining">Dining</a><a href="#spa">Spa</a><a href="#events">Events</a><a href="#around">Antique</a><a href="#gallery">Gallery</a><a class="pill seek" href="#search">Search</a><a class="pill" href="#reserve">Reserve</a></div></nav>
+<nav class="sticky" id="sticky" aria-label="Sections, following the page"><a class="logo" href="#stage" aria-label="Phoebe's Hotel, back to the top"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="33.6" y="4.5" width="2.7" height="34.8" rx=".6"/><rect x="4.6" y="37.4" width="28.0" height="1.9" rx=".5"/><rect x="5.3" y="33.2" width="27.3" height="1.9" rx=".5"/><rect x="7.0" y="29.0" width="25.6" height="1.9" rx=".5"/><rect x="9.3" y="24.8" width="23.3" height="1.9" rx=".5"/><rect x="12.3" y="20.6" width="20.3" height="1.9" rx=".5"/><rect x="15.9" y="16.4" width="16.7" height="1.9" rx=".5"/><rect x="20.0" y="12.2" width="12.6" height="1.9" rx=".5"/><rect x="24.6" y="8.0" width="8.0" height="1.9" rx=".5"/></g><path d="M5 43.2h38M12.5 46.2h23" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="wm"><b>Phoebe's</b><small>Hotel</small></span></a><div><a href="#rooms">Rooms</a><a href="#dining">Dining</a><a href="#spa">Spa</a><a href="#events">Events</a><a href="#around">Antique</a><a href="#gallery">Gallery</a><a class="pill seek" href="#search">Search</a><a class="pill" href="#reserve">Reserve</a><button type="button" class="burger" aria-label="Menu" aria-haspopup="dialog" aria-controls="mnav"><i></i><i></i></button></div></nav>
+<div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" hidden><button type="button" class="mclose" id="mclose">Close</button><nav aria-label="All sections"><a href="#rooms">Rooms</a><a href="#search">Find your room</a><a href="#dining">Dining</a><a href="#spa">Spa</a><a href="#events">Events</a><a href="#around">Antique</a><a href="#gallery">Gallery</a><a href="#reserve">Reserve</a></nav></div>
 <section class="stage" id="stage" aria-label="Explore the hotel">
   <img id="still" alt="">
   <canvas id="gl" aria-hidden="true"></canvas>
@@ -22,26 +23,26 @@
 
   <header class="bar">
     <a class="logo" href="#stage" aria-label="Phoebe's Hotel, back to the top"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="33.6" y="4.5" width="2.7" height="34.8" rx=".6"/><rect x="4.6" y="37.4" width="28.0" height="1.9" rx=".5"/><rect x="5.3" y="33.2" width="27.3" height="1.9" rx=".5"/><rect x="7.0" y="29.0" width="25.6" height="1.9" rx=".5"/><rect x="9.3" y="24.8" width="23.3" height="1.9" rx=".5"/><rect x="12.3" y="20.6" width="20.3" height="1.9" rx=".5"/><rect x="15.9" y="16.4" width="16.7" height="1.9" rx=".5"/><rect x="20.0" y="12.2" width="12.6" height="1.9" rx=".5"/><rect x="24.6" y="8.0" width="8.0" height="1.9" rx=".5"/></g><path d="M5 43.2h38M12.5 46.2h23" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="wm"><b>Phoebe's</b><small>Hotel</small></span></a>
-    <form class="sf slim" id="hsearch" novalidate aria-label="Search for a stay"><div class="cell date"><label for="h-from">Arriving</label><input type="date" id="h-from"></div><div class="cell date"><label for="h-to">Leaving</label><input type="date" id="h-to"></div><div class="cell"><label for="h-adults">Adults</label><span class="step"><button type="button" data-step="-1" data-for="h-adults" aria-label="One adult fewer">−</button><input type="number" id="h-adults" min="0" max="6" value="2" inputmode="numeric"><button type="button" data-step="1" data-for="h-adults" aria-label="One more adult">+</button></span></div><div class="cell"><label for="h-children">Children</label><span class="step"><button type="button" data-step="-1" data-for="h-children" aria-label="One child fewer">−</button><input type="number" id="h-children" min="0" max="4" value="0" inputmode="numeric"><button type="button" data-step="1" data-for="h-children" aria-label="One more child">+</button></span></div><button class="go" type="submit">Search</button></form>
-    <nav><a href="#rooms">Rooms</a><a href="#dining">Dining</a><a href="#spa">Spa</a><a href="#events">Events</a><a href="#search" class="pill seek">Search</a><a href="#reserve" class="pill">Reserve</a></nav>
+    <nav aria-label="Sections"><a href="#rooms">Rooms</a><a href="#dining">Dining</a><a href="#spa">Spa</a><a href="#events">Events</a></nav>
+    <div class="acts"><a href="#search" class="pill seek">Search</a><a href="#reserve" class="pill">Reserve</a><button type="button" class="burger" aria-label="Menu" aria-haspopup="dialog" aria-controls="mnav"><i></i><i></i></button></div>
   </header>
 
   <div class="hero" id="hero">
-    <h1>Evenings begin at the water's edge</h1>
+    <h1><span>Evenings</span> <span>begin at the</span> <span>water's edge</span></h1>
     <p>Twelve floors above the sea, on the coast of Antique.</p>
-    <div class="hero-btns"><button class="ghost" id="tour">Take the tour</button><button class="ghost" id="bp" aria-pressed="false">See the blueprint</button></div>
+    <div class="hero-btns"><button class="ghost" id="tour">Take the tour</button><button class="link" id="bp" aria-pressed="false">See the blueprint</button></div>
   </div>
 
   <div class="tick" id="tick" aria-hidden="true"><i></i><b id="tickN"></b></div>
 
   <aside class="picker" id="picker" aria-label="Choose your floor">
     <h2>Choose your floor</h2>
-    <p class="help">Point at a floor and its rooms light up. Click it, or slide to a level and press Enter, and you go in through the glass.</p>
     <p class="num"><small>Level</small><span id="num">10</span></p>
     <p class="what"><b id="whatName"></b><span id="what"></span></p>
     <input type="range" id="level" min="0" max="13" step="1" value="11" aria-label="Level">
     <div class="ends"><span>Pool</span><span>12</span></div>
     <button class="go" id="enter">Enter</button>
+    <p class="help">Point at a floor, or slide and enter.</p>
   </aside>
 
   <div class="room" id="room" hidden>
@@ -57,33 +58,11 @@
       <a class="go" id="rAsk" href="#reserve">Reserve this</a>
     </article>
   </div>
+
+  <form class="sf slim" id="hsearch" novalidate aria-label="Search for a stay"><div class="cell date"><label for="h-from">Arriving</label><input type="date" id="h-from"></div><div class="cell date"><label for="h-to">Leaving</label><input type="date" id="h-to"></div><div class="cell"><label for="h-adults">Adults</label><span class="step"><button type="button" data-step="-1" data-for="h-adults" aria-label="One adult fewer">−</button><input type="number" id="h-adults" min="0" max="6" value="2" inputmode="numeric"><button type="button" data-step="1" data-for="h-adults" aria-label="One more adult">+</button></span></div><div class="cell"><label for="h-children">Children</label><span class="step"><button type="button" data-step="-1" data-for="h-children" aria-label="One child fewer">−</button><input type="number" id="h-children" min="0" max="4" value="0" inputmode="numeric"><button type="button" data-step="1" data-for="h-children" aria-label="One more child">+</button></span></div><button class="go" type="submit">Search</button></form>
 </section>
 
 <main>
-  <section id="search" class="find" aria-labelledby="findH">
-    <div class="wrap">
-      <h2 id="findH" class="reveal">Find your room</h2>
-      <p class="lede reveal">Tell us when you are coming and who is travelling, and we will suggest the rooms that suit you best.</p>
-      <form class="sf full" id="qsearch" novalidate aria-labelledby="findH">
-        <div class="cell date"><label for="q-from">Arriving</label><input type="date" id="q-from"></div>
-        <div class="cell date"><label for="q-to">Leaving</label><input type="date" id="q-to"></div>
-        <div class="cell"><label for="q-adults">Adults</label><span class="step"><button type="button" data-step="-1" data-for="q-adults" aria-label="One adult fewer">−</button><input type="number" id="q-adults" min="0" max="6" value="2" inputmode="numeric"><button type="button" data-step="1" data-for="q-adults" aria-label="One more adult">+</button></span></div>
-        <div class="cell"><label for="q-children">Children</label><span class="step"><button type="button" data-step="-1" data-for="q-children" aria-label="One child fewer">−</button><input type="number" id="q-children" min="0" max="4" value="0" inputmode="numeric"><button type="button" data-step="1" data-for="q-children" aria-label="One more child">+</button></span></div>
-        <div class="cell"><label for="q-rooms">Rooms</label><span class="step"><button type="button" data-step="-1" data-for="q-rooms" aria-label="One room fewer">−</button><input type="number" id="q-rooms" min="1" max="3" value="1" inputmode="numeric"><button type="button" data-step="1" data-for="q-rooms" aria-label="One more room">+</button></span></div>
-        <div class="cell"><label for="q-bed">Bed</label><select id="q-bed"><option value="">No preference</option><option value="king">King bed</option><option value="twin">Two single beds</option></select></div>
-        <button class="go" type="submit">Search</button>
-      </form>
-      <p class="find-msg" id="q-msg" role="status" aria-live="polite"></p>
-      <p class="find-note">Children under six stay free in their parents' room and need not be counted. Availability here is a sample, like the rest of this concept.</p>
-      <div class="found" id="found" hidden>
-        <div class="head"><h3 id="foundH" tabindex="-1">Rooms for your stay</h3>
-          <div class="seg" role="group" aria-label="Currency"><button data-cur="PHP" aria-pressed="true">₱ Peso</button><button data-cur="USD" aria-pressed="false">$ Dollar</button></div></div>
-        <p class="found-sum" id="foundSum"></p>
-        <ol class="res" id="resList"></ol>
-      </div>
-    </div>
-  </section>
-
   <section class="intro wrap">
     <p class="lead reveal">A white tower on a quiet coast, where every room faces the sea and every evening ends at the water.</p>
     <dl class="stats reveal"><div><dd>12</dd><dt>floors above the sea</dt></div><div><dd>84</dd><dt>rooms and suites</dt></div><div><dd>2</dd><dt>places to eat and drink</dt></div><div><dd>1</dd><dt>pool in the sky</dt></div></dl>
@@ -96,8 +75,42 @@
     <div class="cards" id="roomCards"></div>
   </section>
 
+  <section id="search" class="find" aria-labelledby="findH">
+    <div class="wrap find-in">
+      <div class="find-head">
+        <h2 id="findH" class="reveal">Find your room</h2>
+        <p class="lede reveal">Tell us when you are coming and who is travelling, and we will suggest the rooms that suit you best.</p>
+      </div>
+      <div class="find-form">
+      <form class="sf full" id="qsearch" novalidate aria-labelledby="findH">
+        <div class="cell date"><label for="q-from">Arriving</label><input type="date" id="q-from"></div>
+        <div class="cell date"><label for="q-to">Leaving</label><input type="date" id="q-to"></div>
+        <div class="cell"><label for="q-adults">Adults</label><span class="step"><button type="button" data-step="-1" data-for="q-adults" aria-label="One adult fewer">−</button><input type="number" id="q-adults" min="0" max="6" value="2" inputmode="numeric"><button type="button" data-step="1" data-for="q-adults" aria-label="One more adult">+</button></span></div>
+        <div class="cell"><label for="q-children">Children</label><span class="step"><button type="button" data-step="-1" data-for="q-children" aria-label="One child fewer">−</button><input type="number" id="q-children" min="0" max="4" value="0" inputmode="numeric"><button type="button" data-step="1" data-for="q-children" aria-label="One more child">+</button></span></div>
+        <div class="cell"><label for="q-rooms">Rooms</label><span class="step"><button type="button" data-step="-1" data-for="q-rooms" aria-label="One room fewer">−</button><input type="number" id="q-rooms" min="1" max="3" value="1" inputmode="numeric"><button type="button" data-step="1" data-for="q-rooms" aria-label="One more room">+</button></span></div>
+        <div class="cell"><label for="q-bed">Bed</label><select id="q-bed"><option value="">No preference</option><option value="king">King bed</option><option value="twin">Two single beds</option></select></div>
+        <button class="go" type="submit">Search</button>
+      </form>
+      <p class="find-msg" id="q-msg" role="status" aria-live="polite"></p>
+      <p class="find-note">Children under six stay free in their parents' room and need not be counted. Availability here is a sample, like the rest of this concept.</p>
+      </div>
+      <div class="found" id="found" hidden>
+        <div class="head"><h3 id="foundH" tabindex="-1">Rooms for your stay</h3>
+          <div class="seg" role="group" aria-label="Currency"><button data-cur="PHP" aria-pressed="true">₱ Peso</button><button data-cur="USD" aria-pressed="false">$ Dollar</button></div></div>
+        <p class="found-sum" id="foundSum"></p>
+        <ol class="res" id="resList"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap offers">
+    <h2 class="reveal">Stay a little longer</h2>
+    <div class="offer-row" id="offerRow"></div>
+  </section>
+
   <section class="day">
-    <div class="wrap"><h2 class="reveal">One day, start to finish</h2></div>
+    <div class="wrap head"><h2 class="reveal">One day, start to finish</h2>
+      <div class="arrows" role="group" aria-label="Move through the day"><button type="button" id="dayPrev" aria-label="Earlier in the day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><button type="button" id="dayNext" aria-label="Later in the day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button></div></div>
     <div class="rail" id="dayRail" tabindex="0" aria-label="A day at the hotel, hour by hour"></div>
   </section>
 
@@ -109,6 +122,7 @@
       <dl class="trio"><div><dd>6:00 am</dd><dt>Breakfast until 10:00</dt></div><div><dd>11:30 am</dd><dt>Lunch until 2:30</dt></div><div><dd>6:00 pm</dd><dt>Dinner until 10:00</dt></div></dl>
     </div>
   </section>
+
   <section class="menu wrap">
     <div class="reveal"><h2>Tonight's tasting menu</h2><p class="lede">Five courses that follow the coast from north to south. A sample menu, since ours changes with the boats.</p><p class="price"><span data-php="3800"></span> a guest</p></div>
     <ol class="courses reveal" id="courses"></ol>
@@ -147,36 +161,31 @@
     <div class="grid" id="galleryGrid"></div>
   </section>
 
-  <section class="wrap offers">
-    <h2 class="reveal">Stay a little longer</h2>
-    <div class="offer-row" id="offerRow"></div>
+  <section id="reserve" class="ask">
+    <video id="askClip" muted loop playsinline preload="none" poster="img/pool.jpg" aria-hidden="true"></video>
+    <div class="ask-in">
+      <div class="ask-sum">
+        <h2>Reserve your stay</h2>
+        <dl class="bill" id="bill" aria-live="polite"></dl>
+        <p class="note" id="msg"></p>
+      </div>
+      <form id="form" novalidate>
+        <div class="fld wide"><label for="f-what">Room</label><select id="f-what"></select></div>
+        <div class="fld date"><label for="f-from">Arriving</label><input type="date" id="f-from"></div>
+        <div class="fld date"><label for="f-to">Leaving</label><input type="date" id="f-to"></div>
+        <div class="fld"><label for="f-guests">Guests</label><span class="step"><button type="button" data-step="-1" data-for="f-guests" aria-label="One guest fewer">−</button><input type="number" id="f-guests" min="1" max="10" value="2" inputmode="numeric"><button type="button" data-step="1" data-for="f-guests" aria-label="One more guest">+</button></span></div>
+        <div class="fld"><label for="f-rooms">Rooms</label><span class="step"><button type="button" data-step="-1" data-for="f-rooms" aria-label="One room fewer">−</button><input type="number" id="f-rooms" min="1" max="3" value="1" inputmode="numeric"><button type="button" data-step="1" data-for="f-rooms" aria-label="One more room">+</button></span></div>
+        <div class="fld wide"><label for="f-name">Your name</label><input id="f-name" autocomplete="name"></div>
+        <label class="wide check"><input type="checkbox" id="f-transfer"><span>Add an airport transfer from Iloilo</span></label>
+        <label class="wide check"><input type="checkbox" id="f-dinner"><span>Add the tasting menu on the first night</span></label>
+      </form>
+      <button class="go" type="button" id="copy">Copy this request</button>
+    </div>
   </section>
 
   <section class="wrap faq">
     <h2 class="reveal">Good to know</h2>
     <div id="faqList" class="reveal"></div>
-  </section>
-
-  <section id="reserve" class="ask">
-    <video id="askClip" muted loop playsinline preload="none" poster="img/pool.jpg" aria-hidden="true"></video>
-    <div class="ask-in">
-      <div>
-        <h2>Reserve your stay</h2>
-        <dl class="bill" id="bill" aria-live="polite"></dl>
-        <p class="note" id="msg"></p>
-        <button class="go" type="button" id="copy">Copy this request</button>
-      </div>
-      <form id="form">
-        <label class="wide">Room<select id="f-what"></select></label>
-        <label>Arriving<input type="date" id="f-from"></label>
-        <label>Leaving<input type="date" id="f-to"></label>
-        <label>Guests<input type="number" id="f-guests" min="1" max="10" value="2" inputmode="numeric"></label>
-        <label>Rooms<input type="number" id="f-rooms" min="1" max="3" value="1" inputmode="numeric"></label>
-        <label class="wide">Your name<input id="f-name" autocomplete="name"></label>
-        <label class="wide check"><input type="checkbox" id="f-transfer"> Add an airport transfer from Iloilo</label>
-        <label class="wide check"><input type="checkbox" id="f-dinner"> Add the tasting menu on the first night</label>
-      </form>
-    </div>
   </section>
 </main>
 
@@ -188,11 +197,11 @@
   <p class="fine">Phoebe's Hotel is a design concept, not a real hotel. Room sizes, rates, menus, hours and capacities are samples. The tower, rooms and plan are computer renderings made from code. The pool film is a supplied clip.</p>
 </footer>
 
-<script src="data.js"></script>
+<script src="data.js?v=2"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
-<script src="app.js"></script>
-<script src="more.js"></script>
+<script src="app.js?v=2"></script>
+<script src="more.js?v=2"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>

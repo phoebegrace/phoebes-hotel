@@ -11,7 +11,7 @@ H.money = n => money(n);
 /* ---------- rooms ---------- */
 const stay = H.PLACES.slice(0, 3);
 function rooms() {
-  $('#roomCards').innerHTML = stay.map((p, i) => `<button class="rc" data-go="${i}"><img src="img/${p.views[0][0]}.jpg" alt="${H.VIEWS[p.views[0][0]][0]}" loading="lazy"><div><h3>${p.label}</h3><p>${p.where}. ${p.facts[0][1]}, ${p.facts[1][1] === 'King' ? 'king bed' : 'two single beds'}, sleeps ${p.facts[2][1]}.</p><p class="from"><b>${money(p.rate)} a night</b><span>Step inside</span></p></div></button>`).join('');
+  $('#roomCards').innerHTML = stay.map((p, i) => `<button class="rc" data-go="${i}"><span class="pic"><img src="img/${p.views[0][0]}.jpg" alt="${H.VIEWS[p.views[0][0]][0]}" loading="lazy"><span class="cap"><h3>${p.label}</h3><p>${p.where}. ${p.facts[0][1]}, ${p.facts[1][1] === 'King' ? 'king bed' : 'two single beds'}, sleeps ${p.facts[2][1]}.</p></span></span><span class="from"><b>${money(p.rate)} a night</b><span>Step inside</span></span></button>`).join('');
   document.querySelectorAll('[data-php]').forEach(e => e.textContent = money(+e.dataset.php));
 }
 let asked = 0;                                   // each request to see a room has a number, so only the one pressed last counts
@@ -36,6 +36,16 @@ $('#dayRail').innerHTML = [
   ['7:30 pm', 'table', 'Dinner by candlelight', 'Five courses that follow the coast, and a table that is yours all evening.'],
   ['9:30 pm', 'pool', 'One last swim', 'The fire pits are lit and the water is still warm.'],
 ].map(d => `<article><img src="img/${d[1]}.jpg" alt="" loading="lazy"><time>${d[0]}</time><div><h3>${d[2]}</h3><p>${d[3]}</p></div></article>`).join('');
+// the two round buttons beside the heading move the rail one picture at a time
+{ const rail = $('#dayRail'), prev = $('#dayPrev'), next = $('#dayNext'); let going = null, aim = 0;
+  const ends = () => { const max = rail.scrollWidth - rail.clientWidth; prev.setAttribute('aria-disabled', rail.scrollLeft < 8); next.setAttribute('aria-disabled', rail.scrollLeft > max - 8); };
+  const move = dir => { const a = rail.children[0], b = rail.children[1], step = b.offsetLeft - a.offsetLeft, max = rail.scrollWidth - rail.clientWidth;
+    const from = going && going.isActive() ? aim : rail.scrollLeft, to = aim = Math.max(0, Math.min(max, (Math.round(from / step) + dir) * step)), G = window.gsap;      // presses in a row add up
+    if (G && !calm) { going?.kill(); rail.style.scrollSnapType = 'none';      // the snap would pull against the glide, so it rests until the rail arrives
+      going = G.to(rail, { scrollLeft: to, duration: .5, ease: 'power3.out', onComplete: () => { rail.style.scrollSnapType = ''; ends(); } }); }
+    else rail.scrollBy({ left: to - rail.scrollLeft, behavior: calm ? 'auto' : 'smooth' }); };
+  prev.onclick = () => move(-1); next.onclick = () => move(1);
+  rail.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); ends(); }
 
 /* ---------- menu, spa, around ---------- */
 $('#courses').innerHTML = [
@@ -116,17 +126,27 @@ function bill() {
     rows.push(['Estimated total', fmt(total), 'total']);
     $('#msg').textContent = `Hello Phoebe's Hotel.${n ? ' This is ' + n + '.' : ''} I would like ${offer ? `the offer “${offer[0]}”` : want} from ${nice(a)} to ${nice(b)} for ${g} ${g === 1 ? 'guest' : 'guests'}${f('transfer').checked ? ', with an airport transfer' : ''}${f('dinner').checked ? ', and the tasting menu on the first night' : ''}.`;
   }
+  if (!ready) {                                  // before the dates are in: the room and its rate, any extras ticked, and a total still to come
+    const room = p.label.replace(/s$/, '');
+    rows.push(offer ? [offer[0], money(offer[3])] : [k > 1 ? k + ' ' + p.label : room, money(p.rate) + ' a night']);
+    if (f('transfer').checked) rows.push(['Airport transfer from Iloilo', money(4500)]);
+    if (f('dinner').checked) rows.push([`Tasting menu for ${g}`, fmt(conv(3800) * g)]);
+    rows.push(['Estimated total', 'Add your dates', 'total wait']);
+  }
   $('#bill').innerHTML = rows.map(r => `<div class="${r[2] || ''}"><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
 }
 for (const ev of ['input', 'change']) for (const id of ['what', 'to', 'rooms']) f(id).addEventListener(ev, () => { offer = null; });   // the guest's own room or leaving date replaces the offer
 f('guests').addEventListener('change', () => { if (f('guests').value !== '') f('guests').value = party(); });
 f('rooms').addEventListener('change', () => { if (f('rooms').value !== '') f('rooms').value = keys(); });
 $('#form').addEventListener('input', bill); $('#form').addEventListener('change', bill);
+$('#form').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (!b) return;      // the round buttons beside guests and rooms
+  const box = $('#' + b.dataset.for), was = box.value.trim() === '' || isNaN(box.value) ? +box.defaultValue : Math.floor(+box.value);
+  box.value = Math.min(+box.max, Math.max(+box.min, was + +b.dataset.step)); for (const ev of ['input', 'change']) box.dispatchEvent(new Event(ev, { bubbles: true })); });
 f('from').addEventListener('change', () => { if (f('from').value) { f('to').min = later(f('from').value, 1); stretch(); } });
 H.ask = place => { if (place < 3) { f('what').selectedIndex = place; offer = null; } bill(); };      // the dining room and the pool keep the room already chosen
 $('#copy').onclick = async () => { const b = $('#copy');
   if (!ready) { b.textContent = 'Choose your dates first'; setTimeout(() => b.textContent = 'Copy this request', 2200); return; }
-  try { await navigator.clipboard.writeText($('#msg').textContent); b.textContent = 'Copied'; } catch { b.textContent = 'Select the text above to copy it'; } setTimeout(() => b.textContent = 'Copy this request', 2200); };
+  try { await navigator.clipboard.writeText($('#msg').textContent); b.textContent = 'Copied'; } catch { b.textContent = 'Select the request to copy it'; } setTimeout(() => b.textContent = 'Copy this request', 2200); };
 
 const bar = $('#sticky'), stage = $('#stage');
 
@@ -229,6 +249,22 @@ $('#resList').onclick = e => { const see = e.target.closest('[data-see]'), res =
     f('guests').value = found.adults + found.kids; f('rooms').value = res.dataset.rooms; bill(); } };
 tidy();
 
+/* ---------- the menu on a phone: every section, one tap away ---------- */
+{ const m = $('#mnav'), links = [...m.querySelectorAll('a')], G = window.gsap; let from = null;
+  const shut = (go) => { if (m.hidden) return; m.classList.remove('on'); document.documentElement.classList.remove('menu');
+    const done = () => { m.hidden = true; }; if (calm) done(); else setTimeout(done, 380);
+    if (!go && from) from.focus({ preventScroll: true }); };
+  const open = b => { from = b; m.hidden = false; document.documentElement.classList.add('menu'); void m.offsetWidth; m.classList.add('on');
+    if (G && !calm) G.from(links, { opacity: 0, y: 18, duration: .6, ease: 'power3.out', stagger: .045, delay: .08, clearProps: 'opacity,transform' });
+    $('#mclose').focus({ preventScroll: true }); };
+  document.querySelectorAll('.burger').forEach(b => b.onclick = () => open(b));
+  $('#mclose').onclick = () => shut();
+  m.addEventListener('click', e => { if (e.target.closest('a')) shut(true); });
+  m.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); shut(); }
+    if (e.key === 'Tab') { const all = [$('#mclose'), ...links], i = all.indexOf(document.activeElement);      // the way round stays inside the menu
+      if (e.shiftKey && i <= 0) { e.preventDefault(); all[all.length - 1].focus(); } else if (!e.shiftKey && i === all.length - 1) { e.preventDefault(); all[0].focus(); } } });
+  matchMedia('(min-width:821px)').addEventListener('change', e => { if (e.matches) shut(true); }); }
+
 /* ---------- small things: the bar, and clips that play only on screen ---------- */
 addEventListener('scroll', () => bar.classList.toggle('on', scrollY > stage.offsetHeight - 80), { passive: true });
 const poolClip = $('#poolClip');
@@ -240,28 +276,30 @@ rooms(); spa(); offers(); bill();
 const G = window.gsap, ST = window.ScrollTrigger;
 if (G && ST && !calm) {
   G.registerPlugin(ST);
-  // things rise into place as they enter the screen, a beat apart
-  const rise = (targets, vars) => ST.batch(targets, { start: 'top 97%', once: true,
-    onEnter: els => G.from(els, { opacity: 0, y: 40, duration: 1, ease: 'power3.out', stagger: .09, clearProps: 'opacity,transform', ...vars }) });
-  rise('main h2, main .lede, .seg, .menu .price, .over > p, .cols > div, footer .logo, footer .fine');
-  rise('.stats > div', { y: 26, stagger: .12 });
-  rise('.rc', { y: 70, duration: 1.2, stagger: .14 });
-  rise('.rail article', { x: 110, y: 0, duration: 1.2, stagger: .1 });
-  rise('.trio > div', { y: 24, stagger: .12, delay: .15 });
-  rise('.courses li, .list li, #faqList details', { y: 22, duration: .8, stagger: .07 });
-  rise('.split > img', { y: 0, scale: 1.07, duration: 1.5 });
-  rise('.grid button', { y: 46, scale: .96, stagger: .07 });
-  rise('.offer-row article', { y: 46, stagger: .14 });
-  rise('#form, .note, #copy', { y: 30 });
-  // the opening sentence lights up word by word as it crosses the screen
-  const lead = $('.lead'); lead.innerHTML = lead.textContent.trim().split(/\s+/).map(w => `<span>${w}</span>`).join(' ');
-  G.fromTo(lead.children, { opacity: .16 }, { opacity: 1, ease: 'none', stagger: .1, scrollTrigger: { trigger: lead, start: 'top 85%', end: 'top 35%', scrub: .5 } });
+  // the stage arrives in three beats once the veil lifts: the headline line by line, its sentence and buttons, then the floor panel and the search dock
+  const lines = '.hero h1 span', rest = '.hero p, .hero-btns', panels = '#picker, #hsearch';
+  stage.classList.add('intro');
+  const tl = G.timeline({ paused: true, delay: .35, onComplete: () => stage.classList.remove('intro') })
+    .from(lines, { opacity: 0, y: 24, duration: .9, ease: 'power3.out', stagger: .12, clearProps: 'opacity,transform' })
+    .from(rest, { opacity: 0, y: 16, duration: .8, ease: 'power3.out', stagger: .1, clearProps: 'opacity,transform' }, '-=.55')
+    .from(panels, { opacity: 0, y: 16, duration: .8, ease: 'power3.out', clearProps: 'opacity,transform' }, '-=.5');
+  const lift = () => { if (!document.body.classList.contains('loading')) { tl.play(); return true; } };
+  if (!lift()) { const mo = new MutationObserver(() => { if (lift()) mo.disconnect(); }); mo.observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
+  // a flight into a room, or the blueprint, never waits for the opening: it finishes at once and hands the stage over
+  new MutationObserver(() => { if (tl.progress() < 1 && /moving|inside|blue/.test(stage.className)) tl.progress(1); }).observe(stage, { attributes: true, attributeFilter: ['class'] });
+
+  // below the stage each thing rises into place once, a beat apart, as it enters the screen
+  ST.batch(['.lead', '.stats > div', '.find-head > *', '#qsearch', '.find-note', '#rooms .head', '#rooms > .lede', '.rc', '.offers > h2', '.offer-row article',
+    '.day h2', '.arrows', '.rail article', '.over > *', '.menu > div > *', '.courses li', '.split > img', '.split > div > h2', '.split .lede', '.list li', '.around > div > *',
+    '#gallery h2', '.grid button', '.ask-in h2', '#bill', '.note', '#copy', '#form', '.faq > h2', '#faqList details', 'footer .logo', '.cols > div', 'footer .fine'].join(','),
+    { start: 'top 94%', once: true, onEnter: els => { const seen = els.filter(e => e.getBoundingClientRect().bottom > 0);      // after a jump down the page, what was passed on the way is simply there
+      if (seen.length) G.from(seen, { opacity: 0, y: 28, duration: .9, ease: 'power3.out', stagger: Math.min(.08, .7 / seen.length), clearProps: 'opacity,transform' }); } });
   // the four numbers count up
   document.querySelectorAll('.stats dd').forEach(dd => { const end = +dd.textContent, o = { v: 0 };
-    ST.create({ trigger: dd, start: 'top 97%', once: true, onEnter: () => G.to(o, { v: end, duration: 1.8, ease: 'power2.out', onUpdate: () => dd.textContent = Math.round(o.v) }) }); });
-  // the big pictures drift a little slower than the page
-  document.querySelectorAll('.wide-shot').forEach(sec => { const pic = sec.querySelector(':scope > img, :scope > video'); if (!pic) return;
-    G.set(pic, { scale: 1.16 }); G.fromTo(pic, { yPercent: -7 }, { yPercent: 7, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true } }); });
+    ST.create({ trigger: dd, start: 'top 94%', once: true, onEnter: () => G.to(o, { v: end, duration: 1.6, ease: 'power2.out', onUpdate: () => dd.textContent = Math.round(o.v) }) }); });
+  // the pool and the hall drift a little slower than the page
+  document.querySelectorAll('.wide-shot.tall, #events').forEach(sec => { const pic = sec.querySelector(':scope > img, :scope > video'); if (!pic) return;
+    G.set(pic, { scale: 1.12 }); G.fromTo(pic, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true } }); });
   addEventListener('load', () => ST.refresh()); document.fonts?.ready.then(() => ST.refresh());
 }
 }

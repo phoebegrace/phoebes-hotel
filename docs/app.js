@@ -176,16 +176,19 @@ function setLevel(i) {
   i = Math.max(0, Math.min(LEVELS.length - 1, i)); if ((state.busy || state.inside) && i !== state.level) return;      // the floor cannot change during a flight or inside a room
   const L = LEVELS[i], p = PLACES[L.place];
   state.level = i; state.place = L.place; $('#level').value = i;
-  $('#num').textContent = L.n === 'P' ? 'Pool' : L.n === 'G' ? 'Ground' : L.n; $('#whatName').textContent = p.label; $('#what').textContent = p.text;
+  $('#num').textContent = L.n === 'P' ? 'Pool' : L.n === 'G' ? 'Ground' : L.n; $('#num').parentNode.classList.toggle('word', isNaN(L.n)); $('#whatName').textContent = p.label;
+  const fact = p.facts[L.place === 3 ? 1 : 0];             // two short lines under the name: where it is, and its rate or its hours
+  $('#what').innerHTML = '<i>' + p.where + '</i><br>' + (p.rate ? `From <span data-php="${p.rate}">${HOTEL.money(p.rate)}</span> a night` : fact[0] + ' ' + fact[1]);
   $('#level').setAttribute('aria-valuetext', $('#num').textContent + ', ' + p.label);                                    // read out the level shown, not the slider's own count
   const at = FOCUS.levels[L.id]; if (at) { const [x, y] = toScreen([at[2], at[1]], FOCUS.x); $('#tick').style.transform = `translate(${x * stage.clientWidth + 10}px, ${y * stage.clientHeight - 12}px)`; $('#tickN').textContent = L.n;
-    $('#tick').style.visibility = x * stage.clientWidth + 74 > $('#picker').offsetLeft ? 'hidden' : ''; }      // not behind the floor panel
+    const tx = x * stage.clientWidth, ty = y * stage.clientHeight, dock = $('#hsearch'), under = dock.offsetWidth && ty + 14 > dock.offsetTop && tx + 74 > dock.offsetLeft && tx < dock.offsetLeft + dock.offsetWidth;
+    $('#tick').style.visibility = tx + 74 > $('#picker').offsetLeft || under ? 'hidden' : ''; }      // not behind the floor panel or the search dock
   dirty = true; prepare(p.views[0][0]).catch(() => {}); if (gl && !calm) clip(p.clip);                                  // with reduced motion there is no fly-in, so no clip
 }
 $('#level').oninput = e => { if (state.inside || state.busy) { e.target.value = state.level; return; } setLevel(+e.target.value); };
 $('#level').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); enter(); } };      // or the same key press would also press Back when the room opens at once
 let maskData = null;               // the mask's pixels, to know which floor the pointer is over
-function levelAt(e) { if (!maskData || state.inside || state.busy || state.blue || e.target.closest('.picker,.bar,.hero')) return -1;
+function levelAt(e) { if (!maskData || state.inside || state.busy || state.blue || e.target.closest('.picker,.bar,.hero,#hsearch')) return -1;
   const r = stage.getBoundingClientRect(), [x, y] = toPicture((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, FOCUS.x);
   if (x < 0 || x > 1 || y < 0 || y > 1) return -1;
   const id = Math.round(maskData.data[(Math.floor(y * maskData.height) * maskData.width + Math.floor(x * maskData.width)) * 4] / 16);
@@ -214,7 +217,7 @@ function placeDots(key) { const box = $('#dots'); box.hidden = key !== 'plan'; i
     return `<button data-v="${k}" style="left:${x * 100}%;top:${y * 100}%">${name}</button>`; }).join(''); }
 const usable = v => v && v.readyState >= 3 && v.duration > 0;
 function atTower() {                                      // the tower with its controls back, ready for the next choice
-  $('#room').hidden = true; still.alt = VIEWS.ext[0]; stage.classList.remove('moving'); $('#hero').inert = $('#picker').inert = false;
+  $('#room').hidden = true; still.alt = VIEWS.ext[0]; stage.classList.remove('moving'); $('#hero').inert = $('#picker').inert = $('#hsearch').inert = false;
   Object.assign(state, { inside: false, view: 'ext', busy: false }); if (here()) $('#level').focus({ preventScroll: true });
 }
 
@@ -222,7 +225,7 @@ async function enter() {
   if (state.busy || state.inside) return; state.busy = true;
   if (state.blue) await blueprint(false);
   const p = PLACES[state.place], key = p.views[0][0], v = gl && clips[p.clip];
-  $('#room').hidden = false; card(p, key); stage.classList.add('moving'); $('#hero').inert = $('#picker').inert = true;
+  $('#room').hidden = false; card(p, key); stage.classList.add('moving'); $('#hero').inert = $('#picker').inert = $('#hsearch').inert = true;
   if (!gl) { still.src = 'img/' + key + '.jpg'; }
   else {
     const room = await soon(prepare(key), 8000), ext = layers.ext;
@@ -253,7 +256,7 @@ async function enter() {
   Object.assign(state, { inside: true, view: key, busy: false }); if (here()) $('#back').focus({ preventScroll: true });
 }
 async function back() {
-  if (state.busy || !state.inside) return; state.busy = true; stage.classList.remove('inside'); stage.classList.add('moving');
+  if (state.busy || !state.inside) return; state.busy = true; stage.classList.remove('inside', 'day'); stage.classList.add('moving');
   const p = PLACES[state.place], v = clips[p.clip];
   if (!gl) still.src = 'img/ext.jpg';
   else {
@@ -278,11 +281,12 @@ async function lookAt(key, from) {             // room to room; from is the poin
   if (state.busy || !state.inside || key === state.view) return; state.busy = true;
   const was = document.activeElement, box = was && was.closest && was.closest('#rViews,#rTime,#dots');     // these buttons are redrawn below
   $('#dots').hidden = true;
-  if (!gl) still.src = 'img/' + key + '.jpg';
+  const day = () => stage.classList.toggle('day', key !== base(key));      // the morning pictures are shown a little brighter, as daylight
+  if (!gl) { still.src = 'img/' + key + '.jpg'; day(); }
   else {
     const same = base(key) === base(state.view), a = layers[state.view], b = await soon(prepare(key), 8000), reach = from ? 1.5 : same ? 0 : .32;
     if (!b) { placeDots(state.view); state.busy = false; return; }                   // that picture did not arrive: stay with this one
-    Object.assign(R, { A: a, B: b, mix: 0, focus: from || [.5, .52] });
+    Object.assign(R, { A: a, B: b, mix: 0, focus: from || [.5, .52] }); day();
     await tween(from ? 1900 : 1600, k => { const e = ease(k); R.pushA = e * reach; R.mix = ramp(.22, .82, k); R.pushB = same ? 0 : (1 - e) * .32; });
     Object.assign(R, { A: b, B: b, mix: 0, pushA: 0, pushB: 0, focus: [.5, .5] });
   }
@@ -293,7 +297,7 @@ async function lookAt(key, from) {             // room to room; from is the poin
 $('#enter').onclick = enter; $('#back').onclick = () => { endTour(); back(); };
 $('#rViews').onclick = $('#rTime').onclick = e => { const k = e.target.dataset?.v; if (k) lookAt(k); };
 $('#dots').onclick = e => { const b = e.target.closest('[data-v]'); if (b) lookAt(b.dataset.v, PLAN[b.dataset.v]); };
-addEventListener('keydown', e => { if (e.key !== 'Escape' || document.querySelector('dialog[open]') || !here()) return;   // Escape inside the picture viewer only closes the viewer, and further down the page it is left alone
+addEventListener('keydown', e => { if (e.key !== 'Escape' || document.querySelector('dialog[open]') || !$('#mnav').hidden || !here()) return;   // Escape inside the picture viewer only closes the viewer, and further down the page it is left alone
   endTour(); if (state.inside) back(); });
 addEventListener('resize', () => { dirty = true; setLevel(state.level); if (state.inside) { fit(); placeDots(state.view); } });
 
