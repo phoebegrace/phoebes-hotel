@@ -10,8 +10,9 @@ H.money = n => money(n);
 
 /* ---------- rooms ---------- */
 const stay = H.PLACES.slice(0, 3);
+const CROP = [.66, .24, .62];                    // which part of each room the tall card shows: the bed, the sea, the two beds
 function rooms() {
-  $('#roomCards').innerHTML = stay.map((p, i) => `<button class="rc" data-go="${i}"><span class="pic"><img src="img/${p.views[0][0]}.jpg" alt="${H.VIEWS[p.views[0][0]][0]}" loading="lazy"><span class="cap"><h3>${p.label}</h3><p>${p.where}. ${p.facts[0][1]}, ${p.facts[1][1] === 'King' ? 'king bed' : 'two single beds'}, sleeps ${p.facts[2][1]}.</p></span></span><span class="from"><b>${money(p.rate)} a night</b><span>Step inside</span></span></button>`).join('');
+  if (!$('#roomCards').children.length) $('#roomCards').innerHTML = stay.map((p, i) => `<button class="rc" data-go="${i}"><span class="pic"><img src="img/${p.views[0][0]}.jpg" alt="${H.VIEWS[p.views[0][0]][0]}" loading="lazy" style="object-position:${CROP[i] * 100}% 50%"><span class="cap"><h3>${p.label}</h3><p>${p.where}. ${p.facts[0][1]}, ${p.facts[1][1] === 'King' ? 'king bed' : 'two single beds'}, sleeps ${p.facts[2][1]}.</p></span></span><span class="from"><b><span data-php="${p.rate}">${money(p.rate)}</span> a night</b><span>Step inside</span></span></button>`).join('');
   document.querySelectorAll('[data-php]').forEach(e => e.textContent = money(+e.dataset.php));
 }
 let asked = 0;                                   // each request to see a room has a number, so only the one pressed last counts
@@ -21,7 +22,9 @@ function fly(i) {                                // back up to the tower, then f
     if (H.state.busy) { setTimeout(start, 200); return; }                                            // a flight is under way: let it land first
     if (H.state.inside) { await H.back(); if (me !== asked || H.state.busy || H.state.inside) return; }
     H.setLevel([12, 8, 3][i]); H.enter(); };
-  scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); setTimeout(start, calm || H.state.inside ? 0 : 800);
+  scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+  const t0 = performance.now(), arrive = () => { if (me !== asked) return; if (scrollY > 4 && performance.now() - t0 < 2600) return void setTimeout(arrive, 60); if (scrollY > 4) scrollTo({ top: 0, behavior: 'instant' }); H.film(0); start(); };      // wait for the page to be back at the tower
+  setTimeout(arrive, calm || H.state.inside ? 0 : 120);
 }
 $('#roomCards').onclick = e => { const c = e.target.closest('[data-go]'); if (c) fly(+c.dataset.go); };
 document.querySelectorAll('.seg').forEach(seg => seg.onclick = e => { const b = e.target.closest('[data-cur]'); if (!b) return; cur = b.dataset.cur;
@@ -31,11 +34,11 @@ document.querySelectorAll('.seg').forEach(seg => seg.onclick = e => { const b = 
 $('#dayRail').innerHTML = [
   ['6:30 am', 'suite_day', 'Wake to the sea', 'Open the curtains. The water is already silver.'],
   ['8:00 am', 'sea_day', 'Breakfast with the doors open', 'In the Dining Room, or on your balcony in a robe.'],
-  ['11:00 am', 'bath', 'An hour in the spa', 'Hilot massage with warm coconut oil, then a long soak.'],
+  ['11:00 am', 'bath_day', 'An hour in the spa', 'Hilot massage with warm coconut oil, then a long soak.'],
   ['5:45 pm', 'ext', 'The tower lights up', 'Come up to the sky pool on level twelve to watch it happen.'],
   ['7:30 pm', 'table', 'Dinner by candlelight', 'Five courses that follow the coast, and a table that is yours all evening.'],
-  ['9:30 pm', 'pool', 'One last swim', 'The fire pits are lit and the water is still warm.'],
-].map(d => `<article><img src="img/${d[1]}.jpg" alt="" loading="lazy"><time>${d[0]}</time><div><h3>${d[2]}</h3><p>${d[3]}</p></div></article>`).join('');
+  ['9:30 pm', 'pool', 'One last swim', 'The fires are lit and the water is still warm.'],
+].map(d => `<article><img src="img/${d[1]}.jpg" alt="" loading="lazy"${d[1] === 'bath_day' ? ' style="object-position:44% 50%"' : d[1] === 'ext' ? ' style="object-position:64% 50%"' : ''}><time>${d[0]}</time><div><h3>${d[2]}</h3><p>${d[3]}</p></div></article>`).join('');
 // the two round buttons beside the heading move the rail one picture at a time
 { const rail = $('#dayRail'), prev = $('#dayPrev'), next = $('#dayNext'); let going = null, aim = 0;
   const ends = () => { const max = rail.scrollWidth - rail.clientWidth; prev.setAttribute('aria-disabled', rail.scrollLeft < 8); next.setAttribute('aria-disabled', rail.scrollLeft > max - 8); };
@@ -266,7 +269,10 @@ tidy();
   matchMedia('(min-width:821px)').addEventListener('change', e => { if (e.matches) shut(true); }); }
 
 /* ---------- small things: the bar, and clips that play only on screen ---------- */
-addEventListener('scroll', () => bar.classList.toggle('on', scrollY > stage.offsetHeight - 80), { passive: true });
+const film = $('#film'), rolled = () => film.classList.contains('rolling') ? film.offsetHeight - stage.offsetHeight * .92 : stage.offsetHeight - 80;
+addEventListener('scroll', () => bar.classList.toggle('on', scrollY > rolled()), { passive: true });
+document.querySelectorAll('a[href="#stage"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }));      // the stage stays in place while the film runs, so its link means the top of the page
+stage.addEventListener('focusin', e => { if (stage.classList.contains('away') && e.target.closest('#hero,#picker,#hsearch,.mood,#room')) scrollTo({ top: 0, behavior: 'auto' }); });
 const poolClip = $('#poolClip');
 if (!calm) new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { if (!poolClip.src) poolClip.src = 'vid/poolnight.mp4'; poolClip.play().catch(() => {}); } else poolClip.pause(); })).observe(poolClip);
 
@@ -277,7 +283,7 @@ const G = window.gsap, ST = window.ScrollTrigger;
 if (G && ST && !calm) {
   G.registerPlugin(ST);
   // the stage arrives in three beats once the veil lifts: the headline line by line, its sentence and buttons, then the floor panel and the search dock
-  const lines = '.hero h1 span', rest = '.hero p, .hero-btns', panels = '#picker, #hsearch';
+  const lines = '.hero h1 span', rest = '.hero p, .hero-btns', panels = '#picker, #hsearch, .mood';
   stage.classList.add('intro');
   const tl = G.timeline({ paused: true, delay: .35, onComplete: () => stage.classList.remove('intro') })
     .from(lines, { opacity: 0, y: 24, duration: .9, ease: 'power3.out', stagger: .12, clearProps: 'opacity,transform' })
@@ -288,9 +294,14 @@ if (G && ST && !calm) {
   // a flight into a room, or the blueprint, never waits for the opening: it finishes at once and hands the stage over
   new MutationObserver(() => { if (tl.progress() < 1 && /moving|inside|blue/.test(stage.className)) tl.progress(1); }).observe(stage, { attributes: true, attributeFilter: ['class'] });
 
+  // the scroll film: from the tower, along the terraces, into the suite. Only with the live picture; still pictures simply scroll
+  const roll = () => { film.classList.add('rolling'); const st = ST.create({ trigger: film, start: 0, end: () => film.offsetHeight - stage.offsetHeight, invalidateOnRefresh: true, onUpdate: s => H.film(s.progress), onRefresh: s => H.film(s.progress) });
+    document.addEventListener('hotel:flat', () => { st.kill(); film.classList.remove('rolling'); H.film(0); stage.classList.remove('away'); ST.refresh(); }, { once: true }); };
+  if (!H.flat) roll();
+
   // below the stage each thing rises into place once, a beat apart, as it enters the screen
   ST.batch(['.lead', '.stats > div', '.find-head > *', '#qsearch', '.find-note', '#rooms .head', '#rooms > .lede', '.rc', '.offers > h2', '.offer-row article',
-    '.day h2', '.arrows', '.rail article', '.over > *', '.menu > div > *', '.courses li', '.split > img', '.split > div > h2', '.split .lede', '.list li', '.around > div > *',
+    '.day h2', '.arrows', '.rail article', '.over > *', '.menu > div > *', '.courses li', '.shot', '.split > div > h2', '.split .lede', '.list li', '.around > div > *',
     '#gallery h2', '.grid button', '.ask-in h2', '#bill', '.note', '#copy', '#form', '.faq > h2', '#faqList details', 'footer .logo', '.cols > div', 'footer .fine'].join(','),
     { start: 'top 94%', once: true, onEnter: els => { const seen = els.filter(e => e.getBoundingClientRect().bottom > 0);      // after a jump down the page, what was passed on the way is simply there
       if (seen.length) G.from(seen, { opacity: 0, y: 28, duration: .9, ease: 'power3.out', stagger: Math.min(.08, .7 / seen.length), clearProps: 'opacity,transform' }); } });
@@ -298,8 +309,17 @@ if (G && ST && !calm) {
   document.querySelectorAll('.stats dd').forEach(dd => { const end = +dd.textContent, o = { v: 0 };
     ST.create({ trigger: dd, start: 'top 94%', once: true, onEnter: () => G.to(o, { v: end, duration: 1.6, ease: 'power2.out', onUpdate: () => dd.textContent = Math.round(o.v) }) }); });
   // the pool and the hall drift a little slower than the page
-  document.querySelectorAll('.wide-shot.tall, #events').forEach(sec => { const pic = sec.querySelector(':scope > img, :scope > video'); if (!pic) return;
+  document.querySelectorAll('.wide-shot.tall').forEach(sec => { const pic = sec.querySelector(':scope > img, :scope > video'); if (!pic) return;
     G.set(pic, { scale: 1.12 }); G.fromTo(pic, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true } }); });
   addEventListener('load', () => ST.refresh()); document.fonts?.ready.then(() => ST.refresh());
+}
+
+/* ---------- living pictures: the rooms, the restaurant, the bath and the hall get depth and moving lamplight ---------- */
+if (!calm && !H.flat) {
+  const el = s => document.querySelector(s), list = [];
+  document.querySelectorAll('#roomCards img').forEach((img, i) => list.push({ img, key: stay[i].views[0][0], fx: .225 + .55 * CROP[i] }));
+  for (const [s, key] of [['#dining > img', 'dining'], ['#events > img', 'hall'], ['.split .shot img', 'bath'], ['.menu .shot img', 'table'], ['.coast img', 'coast']]) { const img = el(s); if (img) list.push({ img, key, zoom: 1.06 }); }
+  const start = () => { H.living = CINE.living(list, { phone: matchMedia('(max-width:820px)').matches }); };
+  document.readyState === 'complete' ? setTimeout(start, 600) : addEventListener('load', () => setTimeout(start, 600), { once: true });
 }
 }

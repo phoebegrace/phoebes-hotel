@@ -5,19 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Phoebe's Hotel</title>
-<meta name="claude:search" content="Concept website for Phoebe's Hotel, a seaside tower hotel shown at blue hour. Choose a floor and its windows light up, then the camera moves inside to photorealistic rendered rooms, the restaurant, the hall and the pool, with room facts and an inquiry form. Luxury hotel landing page with a cinematic floor picker.">
+<meta name="claude:search" content="Concept website for Phoebe's Hotel, a seaside tower hotel shown at dusk and at night beside live, rippling water. Choose a floor and its windows light up, then the camera moves inside to photorealistic rendered rooms, the restaurant, the hall and the pool, with room facts and an inquiry form. Luxury hotel landing page with a cinematic floor picker.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body class="loading">
 <div class="veil" aria-hidden="true"><div class="logo"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="33.6" y="4.5" width="2.7" height="34.8" rx=".6"/><rect x="4.6" y="37.4" width="28.0" height="1.9" rx=".5"/><rect x="5.3" y="33.2" width="27.3" height="1.9" rx=".5"/><rect x="7.0" y="29.0" width="25.6" height="1.9" rx=".5"/><rect x="9.3" y="24.8" width="23.3" height="1.9" rx=".5"/><rect x="12.3" y="20.6" width="20.3" height="1.9" rx=".5"/><rect x="15.9" y="16.4" width="16.7" height="1.9" rx=".5"/><rect x="20.0" y="12.2" width="12.6" height="1.9" rx=".5"/><rect x="24.6" y="8.0" width="8.0" height="1.9" rx=".5"/></g><path d="M5 43.2h38M12.5 46.2h23" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="wm"><b>Phoebe's</b><small>Hotel</small></span></div><i></i></div>
 <nav class="sticky" id="sticky" aria-label="Sections, following the page"><a class="logo" href="#stage" aria-label="Phoebe's Hotel, back to the top"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="33.6" y="4.5" width="2.7" height="34.8" rx=".6"/><rect x="4.6" y="37.4" width="28.0" height="1.9" rx=".5"/><rect x="5.3" y="33.2" width="27.3" height="1.9" rx=".5"/><rect x="7.0" y="29.0" width="25.6" height="1.9" rx=".5"/><rect x="9.3" y="24.8" width="23.3" height="1.9" rx=".5"/><rect x="12.3" y="20.6" width="20.3" height="1.9" rx=".5"/><rect x="15.9" y="16.4" width="16.7" height="1.9" rx=".5"/><rect x="20.0" y="12.2" width="12.6" height="1.9" rx=".5"/><rect x="24.6" y="8.0" width="8.0" height="1.9" rx=".5"/></g><path d="M5 43.2h38M12.5 46.2h23" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="wm"><b>Phoebe's</b><small>Hotel</small></span></a><div><a href="#rooms">Rooms</a><a href="#dining">Dining</a><a href="#spa">Spa</a><a href="#events">Events</a><a href="#around">Antique</a><a href="#gallery">Gallery</a><a class="pill seek" href="#search">Search</a><a class="pill" href="#reserve">Reserve</a><button type="button" class="burger" aria-label="Menu" aria-haspopup="dialog" aria-controls="mnav"><i></i><i></i></button></div></nav>
 <div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" hidden><button type="button" class="mclose" id="mclose">Close</button><nav aria-label="All sections"><a href="#rooms">Rooms</a><a href="#search">Find your room</a><a href="#dining">Dining</a><a href="#spa">Spa</a><a href="#events">Events</a><a href="#around">Antique</a><a href="#gallery">Gallery</a><a href="#reserve">Reserve</a></nav></div>
+<div class="film" id="film">
 <section class="stage" id="stage" aria-label="Explore the hotel">
-  <img id="still" alt="">
+  <picture><source media="(max-aspect-ratio: 799/1000)" srcset="img/phone_dusk_still.jpg"><img id="still" src="img/hero_dusk_still.jpg" alt="" fetchpriority="high"></picture>
+  <canvas id="lit" aria-hidden="true" hidden></canvas>
   <canvas id="gl" aria-hidden="true"></canvas>
   <div class="shade"></div>
 
@@ -59,15 +61,17 @@
     </article>
   </div>
 
+  <div class="seg mood" role="group" aria-label="Time of evening"><button type="button" data-mood="0" aria-pressed="true">Dusk</button><button type="button" data-mood="1" aria-pressed="false">Night</button></div>
+
   <form class="sf slim" id="hsearch" novalidate aria-label="Search for a stay"><div class="cell date"><label for="h-from">Arriving</label><input type="date" id="h-from"></div><div class="cell date"><label for="h-to">Leaving</label><input type="date" id="h-to"></div><div class="cell"><label for="h-adults">Adults</label><span class="step"><button type="button" data-step="-1" data-for="h-adults" aria-label="One adult fewer">−</button><input type="number" id="h-adults" min="0" max="6" value="2" inputmode="numeric"><button type="button" data-step="1" data-for="h-adults" aria-label="One more adult">+</button></span></div><div class="cell"><label for="h-children">Children</label><span class="step"><button type="button" data-step="-1" data-for="h-children" aria-label="One child fewer">−</button><input type="number" id="h-children" min="0" max="4" value="0" inputmode="numeric"><button type="button" data-step="1" data-for="h-children" aria-label="One more child">+</button></span></div><button class="go" type="submit">Search</button></form>
 </section>
+<section class="intro"><div class="wrap intro-in">
+    <p class="lead reveal">A tower on a quiet coast, where every room faces the sea and every evening ends at the water.</p>
+    <dl class="stats reveal"><div><dd>12</dd><dt>floors above the sea</dt></div><div><dd>84</dd><dt>rooms and suites</dt></div><div><dd>2</dd><dt>places to eat and drink</dt></div><div><dd>1</dd><dt>pool in the sky</dt></div></dl>
+  </div></section>
+</div>
 
 <main>
-  <section class="intro wrap">
-    <p class="lead reveal">A white tower on a quiet coast, where every room faces the sea and every evening ends at the water.</p>
-    <dl class="stats reveal"><div><dd>12</dd><dt>floors above the sea</dt></div><div><dd>84</dd><dt>rooms and suites</dt></div><div><dd>2</dd><dt>places to eat and drink</dt></div><div><dd>1</dd><dt>pool in the sky</dt></div></dl>
-  </section>
-
   <section id="rooms" class="wrap">
     <div class="head reveal"><h2>Three ways to stay</h2>
       <div class="seg" role="group" aria-label="Currency"><button data-cur="PHP" aria-pressed="true">₱ Peso</button><button data-cur="USD" aria-pressed="false">$ Dollar</button></div></div>
@@ -124,25 +128,26 @@
   </section>
 
   <section class="menu wrap">
-    <div class="reveal"><h2>Tonight's tasting menu</h2><p class="lede">Five courses that follow the coast from north to south. A sample menu, since ours changes with the boats.</p><p class="price"><span data-php="3800"></span> a guest</p></div>
-    <ol class="courses reveal" id="courses"></ol>
+    <div class="shot"><img src="img/table.jpg" alt="A table set for four by candlelight" loading="lazy"></div>
+    <div class="menu-in"><h2>Tonight's tasting menu</h2><p class="lede">Five courses that follow the coast from north to south. A sample menu, since ours changes with the boats.</p><p class="price"><span data-php="3800"></span> a guest</p>
+    <ol class="courses" id="courses"></ol></div>
   </section>
 
   <section id="spa" class="split">
-    <img class="reveal" src="img/bath.jpg" alt="A freestanding tub in a marble bathroom with timber louvres" loading="lazy">
+    <div class="shot reveal"><img src="img/bath.jpg" alt="A freestanding tub in a marble bathroom with timber louvres" loading="lazy"></div>
     <div class="reveal"><h2>The spa, two floors of quiet</h2><p class="lede">Hilot massage, warm stone and salt from Antique's own pans. Open every day from nine in the morning until nine at night.</p><ul class="list" id="spaList"></ul></div>
   </section>
 
-  <section class="wide-shot tall">
-    <video id="poolClip" muted loop playsinline preload="none" poster="img/pool.jpg" aria-label="The pool at night, with fire pits along its edge"></video>
+  <section class="wide-shot tall right" id="pool">
+    <video id="poolClip" muted loop playsinline preload="none" poster="img/pool.jpg" aria-label="The pool after dark, with bowls of fire along its edge and the lit restaurant behind"></video>
     <div class="over reveal">
       <h2>The pool keeps its own hours</h2>
-      <p>Swim before breakfast or after the last dessert. The fire pits are lit at sunset and the bar pours until nine.</p>
+      <p>Swim before breakfast or after the last dessert. The fires are lit at sunset and the bar pours until nine.</p>
       <dl class="trio"><div><dd>6:00 am</dd><dt>Open until 10:00 pm</dt></div><div><dd>28°C</dd><dt>All year round</dt></div><div><dd>Level 12</dd><dt>A second pool, in the sky</dt></div></dl>
     </div>
   </section>
 
-  <section id="events" class="wide-shot right">
+  <section id="events" class="wide-shot">
     <img src="img/hall.jpg" alt="The Hall set with round tables under glowing pendant lamps" loading="lazy">
     <div class="over reveal">
       <h2>A hall for the days that matter</h2>
@@ -151,7 +156,8 @@
     </div>
   </section>
 
-  <section id="around" class="wrap around">
+  <section id="around" class="around">
+    <div class="coast"><img src="img/coast.jpg" alt="The coast after sunset, with mountains behind a dark shore" loading="lazy"></div>
     <div class="reveal"><h2>Antique, just beyond the gate</h2><p class="lede">The concierge can arrange a car, a boat and a guide for any of these.</p></div>
     <ul class="list big reveal" id="aroundList"></ul>
   </section>
@@ -194,14 +200,15 @@
 <footer>
   <a class="logo" href="#stage" aria-label="Phoebe's Hotel, back to the top"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="currentColor"><rect x="33.6" y="4.5" width="2.7" height="34.8" rx=".6"/><rect x="4.6" y="37.4" width="28.0" height="1.9" rx=".5"/><rect x="5.3" y="33.2" width="27.3" height="1.9" rx=".5"/><rect x="7.0" y="29.0" width="25.6" height="1.9" rx=".5"/><rect x="9.3" y="24.8" width="23.3" height="1.9" rx=".5"/><rect x="12.3" y="20.6" width="20.3" height="1.9" rx=".5"/><rect x="15.9" y="16.4" width="16.7" height="1.9" rx=".5"/><rect x="20.0" y="12.2" width="12.6" height="1.9" rx=".5"/><rect x="24.6" y="8.0" width="8.0" height="1.9" rx=".5"/></g><path d="M5 43.2h38M12.5 46.2h23" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><span class="wm"><b>Phoebe's</b><small>Hotel</small></span></a>
   <div class="cols"><div><h3>Find us</h3><p>Coast road, Antique<br>Panay Island, Philippines</p></div><div><h3>Front desk</h3><p>Open day and night<br>Check in 2:00 pm, check out 12:00 noon</p></div><div><h3>Reservations</h3><p><a href="#reserve">Write to us with your dates</a><br>We answer within the day</p></div></div>
-  <p class="fine">Phoebe's Hotel is a design concept, not a real hotel. Room sizes, rates, menus, hours and capacities are samples. The tower, rooms and plan are computer renderings made from code. The pool film is a supplied clip.</p>
+  <p class="fine">Phoebe's Hotel is a design concept, not a real hotel. Room sizes, rates, menus, hours and capacities are samples. The tower, rooms and plan are computer renderings made from code. The evening sky, the stone and the plants around the tower use free CC0 scans from Poly Haven.</p>
 </footer>
 
-<script src="data.js?v=2"></script>
+<script src="data.js?v=4"></script>
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
-<script src="app.js?v=2"></script>
-<script src="more.js?v=2"></script>
+<script src="scene.js?v=4"></script>
+<script src="app.js?v=4"></script>
+<script src="more.js?v=4"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
